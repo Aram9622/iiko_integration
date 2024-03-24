@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Helpers\ResponseHelper;
+use App\Http\Controllers\BaseController;
+use App\Http\Requests\Dishe\DisheCreateRequest;
+use App\Http\Requests\Dishe\DisheUpdateRequest;
+use App\Http\Resources\DisheResource;
+use App\Models\Dishe;
+use App\Models\Menu;
+use App\Models\Project;
+use App\Repositories\ImageRepository;
+use Illuminate\Support\Facades\DB;
+
+class DisheController extends BaseController
+{
+    protected $imageRepository;
+
+    public function __construct(ImageRepository $imageRepository)
+    {
+        $this->imageRepository = $imageRepository;
+    }
+
+    public function show(Project $project, Menu $menu, Dishe $dishe)
+    {
+        return $this->baseJson(data: new DisheResource($dishe));
+    }
+
+    public function create(DisheCreateRequest $request, Project $project, Menu $menu)
+    {
+        $fields = $request->validated();
+
+        if ($request->hasFile('photo')) {
+            $fields['photo'] = $this->imageRepository->saveImage($request->photo, config('upmenu.paths.images.dishes'));
+        }
+
+        $menu->dishes()->create($fields);
+
+        return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.created')), status: 201);
+    }
+
+    public function update(DisheUpdateRequest $request, Project $project, Menu $menu, Dishe $dishe)
+    {
+        $isPhoto = $request->hasFile('photo');
+        $isNullablePhoto = $request->has('photo') && !$isPhoto;
+        $isDeletePhoto = $dishe->photo && ($isNullablePhoto || $isPhoto);
+        $fields = $request->validated();
+
+        if ($isPhoto) {
+            $fields['photo'] = $this->imageRepository->saveImage($request->photo, config('upmenu.paths.images.dishes'));
+        }
+
+        if ($isDeletePhoto) {
+            $this->imageRepository->deleteImage($dishe->photo, config('upmenu.paths.images.dishes'));
+        }
+
+        $dishe->fill($fields);
+        $dishe->saveOrFail();
+
+        return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.updated')));
+    }
+
+    public function destroy(Project $project, Menu $menu, Dishe $dishe)
+    {
+        DB::transaction(function () use($dishe) {
+            // TODO: добавлять изображения в таблицу БД (после чего поменять местами)
+            $dishe->delete();
+            $this->imageRepository->deleteImage($dishe->photo, config('upmenu.paths.images.dishes'));
+        });
+
+        return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.deleted')));
+    }
+
+    public function getAll(Project $project, Menu $menu)
+    {
+        $positions = $menu->dishes()
+            ->with('category')
+            ->when(request('q'), function($query, $q) {
+                return $query->SearchByName($q);
+            })
+            ->when(request('active'), function($query) {
+                return $query->active();
+            })
+            ->orderBy('order', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(request('limit', 10));
+
+        return DisheResource::collection($positions);
+    }
+}

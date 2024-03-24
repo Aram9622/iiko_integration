@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Models;
+
+use App\Events\ProjectCreatedEvent;
+use App\Events\ProjectDeletedEvent;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
+
+class Project extends Model
+{
+    use HasFactory, Notifiable, SoftDeletes;
+
+    const TYPES = [
+        'POINT' => 1,
+        'CAFE' => 2,
+    ];
+
+    protected $dispatchesEvents = [
+        'created' => ProjectCreatedEvent::class,
+        'deleted' => ProjectDeletedEvent::class,
+    ];
+
+    protected $fillable = [
+        'user_id',
+        'type',
+        'name',
+        'alias',
+        'logo',
+        'active',
+    ];
+
+    protected $casts = [
+        'active' => 'boolean',
+    ];
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class);
+    }
+
+    public function menus()
+    {
+        return $this->hasMany(Menu::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function tables()
+    {
+        return $this->hasMany(Table::class);
+    }
+
+    public function invites()
+    {
+        return $this->hasMany(Invite::class);
+    }
+
+    public function settings()
+    {
+        return $this->hasOne(ProjectSettings::class);
+    }
+
+    public function tariffs()
+    {
+        return $this->hasMany(ProjectTariff::class);
+    }
+
+    public function tariffRequests()
+    {
+        return $this->hasMany(TariffRequest::class);
+    }
+
+    public function currentTariff() {
+        return $this->hasOne(ProjectTariff::class)->ActiveNow();
+    }
+
+    public function lastTariff() {
+        // TODO-NEW: проверить, точно ли такая сортировка? Проверка на paid?
+        return $this->hasOne(ProjectTariff::class)->NotActive()->orderBy('id', 'desc');
+    }
+
+    public function currentTariffRequest() {
+        return $this->hasOne(TariffRequest::class)->InProcess();
+    }
+
+    public function alerts()
+    {
+        return $this->hasManyThrough(TableAlert::class, Table::class);
+    }
+
+    public function integration(): HasOne
+    {
+        return $this->hasOne(Integration::class, 'project_id', 'id');
+    }
+
+    # scopes
+
+    public function scopeByUserId($query, $id)
+    {
+        return $query->where('user_id', $id);
+    }
+
+    # helpers
+
+    public function isActive() {
+        return $this->active;
+    }
+
+    public function hasActiveSubscription() {
+        return $this->tariffs()->ActiveNow()->exists();
+    }
+
+    public function isActiveDynamicTariff() {
+        return $this->tariffs()->ActiveNow()->whereRelation('tariff', 'type', Tariff::TARIFF_TYPE_COMMISSION)->exists();
+    }
+
+    public function hasTariffRequest() {
+        return $this->tariffRequests()->InProcess()->exists();
+    }
+
+    public function isOnlinePayment() {
+        return $this->settings->online_payment;
+    }
+
+    public function isAllowCallWaiter() {
+        return $this->settings->show_call_waiter;
+    }
+
+    public function deactivateCurrentSubscription() {
+        if (!$this->currentTariff) {
+            return;
+        }
+
+        $this->currentTariff->active = 0;
+        $this->currentTariff->save();
+    }
+
+    public function isPointType() {
+        return $this->type === self::TYPES['POINT'];
+    }
+
+    public function isCafeType() {
+        return $this->type === self::TYPES['CAFE'];
+    }
+}

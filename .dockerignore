@@ -1,0 +1,4 @@
+.env.example
+Jenkinsfile
+Dockerfile
+Dockerfile_ws

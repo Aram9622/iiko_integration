@@ -1,0 +1,32 @@
+Очистка токенов из БД - https://laravel.com/docs/9.x/passport#purging-tokens
+Авторизация внешних приложений - https://laravel.com/docs/9.x/passport#code-grant-pkce
+Реализация атрибутов в реквестах - https://laravel.com/docs/9.x/validation#customizing-the-validation-attributes
+Оптимизация - https://laravel.com/docs/9.x/deployment#autoloader-optimization
+https://laravel.com/docs/9.x/eloquent#pruning-models
+Добавить touches - https://laravel.com/docs/9.x/eloquent-relationships
+
+Создан тестовый доступ (METHOD)
+Тестовый Личный кабинет:
+https://test.paygine.com/office/
+login: ip-salimova
+password: 71P70zmaDWMbNeL
+URL для отправки запросов: https://test.paygine.com/office/
+Sector ID: 4428
+Пароль для формирования цифровой подписи: test
+Тестовый номер карты:
+4809388886227309 02/23 856
+5570725111394269 03/27 589
+
+обязательность модификатора
+группы модификаторов
+Добавить активность для сотрудников (условно - отпуск)
+
+создать таблицу в БД для картинок - id, entity, name
+создать таблицу для категорий dishe_category
+Рассмотреть возможность добавления таблицы user_order (для истории по заказу)
+Создать таблицу order_status_* (фиксация изменений статусов заказов)
+
+Проработать ресурсы - отсылать все поля без условий
+Добавить транзакции по проекту
+Добавить валидацию на page/limit / request('q')
+Переделать event() на OrderShipped::dispatch($order)
