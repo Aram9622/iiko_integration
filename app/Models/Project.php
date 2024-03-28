@@ -31,6 +31,7 @@ class Project extends Model
         'alias',
         'logo',
         'active',
+        'tips',
     ];
 
     protected $casts = [

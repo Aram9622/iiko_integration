@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('phone', 11)->unique()->nullable();
             $table->string('avatar')->nullable();
+            $table->string('tips')->nullable();
             $table->string('role')->index();
             $table->string('ip')->nullable();
             $table->rememberToken();

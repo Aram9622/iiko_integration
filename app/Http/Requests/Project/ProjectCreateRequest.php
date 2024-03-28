@@ -18,7 +18,8 @@ class ProjectCreateRequest extends FormRequest
             'logo' => ['image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
             'type' => ['numeric', Rule::in(array_values(Project::TYPES))],
             'integration_iiko_uuid' => ['required_with:integration_iiko_id', 'string', 'min:4', 'max:255'],
-            'integration_iiko_id' => ['required_with:integration_iiko_uuid', 'numeric', 'exists:integration_iiko,id']
+            'integration_iiko_id' => ['required_with:integration_iiko_uuid', 'numeric', 'exists:integration_iiko,id'],
+            'tips' => ['string', 'max:255'],
         ];
     }
 

@@ -10,23 +10,13 @@ class ProjectUpdateRequest extends FormRequest
 {
     public function rules()
     {
-        switch ($this->getMethod())
-        {
-            case 'PATCH':
-                return [
-                    'name' => ['string', 'min:1', 'max:255'],
-                    'alias' => ['string', 'min:3', 'max:32', 'not_regex:/^id\d+$/', 'regex:/^[a-z0-9_]+$/', 'unique:projects,alias,'.$this->project->id],
-                    'logo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
-                    'active' => ['boolean'],
-                ];
-            case 'PUT':
-                return [
-                    'name' => ['required', 'string', 'min:1', 'max:255'],
-                    'alias' => ['required', 'unique:projects,alias,'.$this->project->id, 'regex:/^[a-z0-9_]+$/'],
-                    'logo' => ['required', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
-                    'active' => ['required', 'boolean'],
-                ];
-        }
+        return [
+            'name' => ['string', 'min:1', 'max:255'],
+            'alias' => ['string', 'min:3', 'max:32', 'not_regex:/^id\d+$/', 'regex:/^[a-z0-9_]+$/', 'unique:projects,alias,'.$this->project->id],
+            'logo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
+            'active' => ['boolean'],
+            'tips' => ['nullable', 'string', 'max:255'],
+        ];
     }
 
     public function failedValidation(Validator $validator)

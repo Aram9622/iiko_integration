@@ -22,6 +22,7 @@ class UserUpdateRequest extends FormRequest
                     'password' => ['string', 'confirmed', 'min:8', 'max:32'],
                     'password_current' => ['required_with:password', 'string', 'min:8', 'max:32'],
                     'avatar' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
+                    'tips' => ['nullable', 'string', 'max:255'],
                 ];
             case 'PUT':
                 return [
@@ -32,6 +33,7 @@ class UserUpdateRequest extends FormRequest
                     'password' => ['required', 'string', 'confirmed', 'min:8', 'max:32'],
                     'role' => ['required', 'string', 'in:'.User::ADMIN.','.User::USER],
                     'avatar' => ['required', 'image'],
+                    'tips' => ['nullable', 'string', 'max:255'],
                 ];
         }
     }

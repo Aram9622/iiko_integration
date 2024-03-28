@@ -39,6 +39,7 @@ class User extends Authenticatable /*implements  MustVerifyEmail*/
         'avatar',
         'role',
         'ip',
+        'tips',
     ];
 
     /**
@@ -80,7 +81,7 @@ class User extends Authenticatable /*implements  MustVerifyEmail*/
         if (!is_array($role)) {
             $role = [$role];
         }
-        
+
         return $query->whereIn('role', $role);
     }
 
@@ -101,7 +102,7 @@ class User extends Authenticatable /*implements  MustVerifyEmail*/
         // TODO: сделать через event
         // найти место, где используется, возможно переопределение нативного метода
         $url = config('app.admin_url') . '/auth/restore/' . $token;
-    
+
         $this->notify(new ResetPasswordNotification($url));
     }
 
