@@ -18,7 +18,7 @@ class IntegrationResource extends JsonResource
         return [
             'id' => $this->id,
             'type' => Integration::TYPES[$this->integrationable->getMorphClass()],
-            'integration_name' => $this->integrationable->name,
+            'name' => $this->integrationable->name,
         ];
     }
 }
