@@ -12,7 +12,7 @@ stage("Build api") {
         checkout scm
 
         docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
-            def customImage = docker.build(${IMAGE_TAG})
+            def customImage = docker.build(IMAGE_TAG)
             /* Push the container to the custom Registry */
             customImage.push('dev')
         }
@@ -24,7 +24,7 @@ stage("Build ws") {
         checkout scm
 
         docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
-            def customImage = docker.build(${IMAGE_TAG_WS}, "--file Dockerfile_ws .")
+            def customImage = docker.build(IMAGE_TAG_WS, "--file Dockerfile_ws .")
             /* Push the container to the custom Registry */
             customImage.push('dev')
         }
