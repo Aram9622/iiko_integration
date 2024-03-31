@@ -11,6 +11,7 @@ pipeline {
                 script {
                     docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
                         def customImage = docker.build(env.IMAGE_TAG)
+                        customImage.push
                     }
                 }
             }
@@ -20,6 +21,7 @@ pipeline {
                 script {
                     docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
                         def customImage = docker.build(env.IMAGE_TAG_WS, "--file Dockerfile_ws .")
+                        customImage.push
                     }
                 }
             }
