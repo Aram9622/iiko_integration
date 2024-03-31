@@ -10,8 +10,8 @@ pipeline {
             steps {
                 script {
                     docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
-                        def customImage = docker.build("194.67.111.197:8124/repository/up-menu/up-menu-admin:dev")
-                        customImage.push(env.IMAGE_VERSION)
+                        def customImage = docker.build(env.IMAGE_TAG)
+                        customImage.push(env.IMAGE_TAG)
                     }
                 }
             }
