@@ -39,5 +39,5 @@ COPY docker/nginx.conf /etc/nginx/sites-enabled/default
 COPY . /var/www
 WORKDIR /var/www/ws
 RUN npm install
-CMD npm start &
+CMD npm start
 EXPOSE 65001
