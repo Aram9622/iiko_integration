@@ -1,8 +1,8 @@
 #!/bin/bash
 
 #Создание .env
-mv .env.example .env
-
+#mv .env.example .env
+touch .env
 
 # Установка зависимостей Composer
 composer install
