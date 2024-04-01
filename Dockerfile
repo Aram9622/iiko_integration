@@ -54,5 +54,5 @@ COPY --chown=www-data:www-data . /var
 COPY run.sh /var/www/run.sh
 RUN chmod +x /var/www/run.sh
 
-
+CMD bash run.sh
 
