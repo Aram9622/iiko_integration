@@ -30,6 +30,7 @@ class Project extends Model
         'name',
         'alias',
         'logo',
+        'cover',
         'active',
         'tips',
     ];

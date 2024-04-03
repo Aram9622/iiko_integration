@@ -4,20 +4,10 @@ namespace App\Http\Resources;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class OrderDisheResource extends JsonResource
 {
-    private $apiUrl;
-    private $imagesBaseUrl;
-
-    public function __construct($resource)
-    {
-        parent::__construct($resource);
-
-        $this->apiUrl = config('app.admin_api_url');
-        $this->imagesBaseUrl = config('upmenu.paths.images.dishes');
-    }
-
     /**
      * Transform the resource into an array.
      *
@@ -32,7 +22,7 @@ class OrderDisheResource extends JsonResource
             'name' => $this->name,
             'price' => (float) $this->pivot->price,
             'quantity' => $this->pivot->quantity,
-            'photo' => $this->when($this->photo, "{$this->apiUrl}/storage/{$this->imagesBaseUrl}{$this->photo}"),
+            'photo' => $this->when($this->photo, Storage::disk('dishe_photos')->url($this->photo)),
             'comment' => $this->whenNotNull($this->pivot->comment),
             'paidBackAt' => $this->when($this->pivot->paid_back_at, Carbon::parse($this->pivot->paid_back_at)),
             'createdAt' => $this->pivot->created_at,

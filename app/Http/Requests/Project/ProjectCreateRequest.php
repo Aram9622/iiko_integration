@@ -14,8 +14,9 @@ class ProjectCreateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:1', 'max:255'],
-            'alias' => ['string', 'min:3', 'max:32', 'not_regex:/^id\d+$/', 'regex:/^[a-z0-9_]+$/', 'unique:projects,alias'],
+            'alias' => ['exclude_unless:type,' . Project::TYPES['CAFE'], 'string', 'min:3', 'max:32', 'not_regex:/^id\d+$/', 'regex:/^[a-z0-9_]+$/', 'unique:projects,alias'],
             'logo' => ['image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
+            'cover' => ['exclude_if:type,' . Project::TYPES['CAFE'], 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
             'type' => ['numeric', Rule::in(array_values(Project::TYPES))],
             'integration_iiko_uuid' => ['required_with:integration_iiko_id', 'string', 'min:4', 'max:255'],
             'integration_iiko_id' => ['required_with:integration_iiko_uuid', 'numeric', 'exists:integration_iiko,id'],

@@ -13,11 +13,11 @@ use Illuminate\Http\Request;
 
 class EmployeeController extends BaseController
 {
-    protected $imageRepository;
+    protected ImageRepository $imageRepository;
 
     public function __construct(ImageRepository $imageRepository)
     {
-        $this->imageRepository = $imageRepository;
+        $this->imageRepository = $imageRepository->disk('user_avatars');
     }
 
     public function show(Project $project, User $user)
@@ -33,11 +33,11 @@ class EmployeeController extends BaseController
         $fields = $request->validated();
 
         if ($isAvatar) {
-            $fields['avatar'] = $this->imageRepository->saveImage($request->avatar, config('upmenu.paths.images.users'));
+            $fields['avatar'] = $this->imageRepository->saveImage($request->avatar);
         }
 
         if ($isDeleteAvatar) {
-            $this->imageRepository->deleteImage($user->avatar, config('upmenu.paths.images.users'));
+            $this->imageRepository->deleteImage($user->avatar);
         }
 
         if ($request->has('password')) {

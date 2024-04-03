@@ -3,20 +3,10 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class DisheResource extends JsonResource
 {
-    private $apiUrl;
-    private $imagesBaseUrl;
-
-    public function __construct($resource)
-    {
-        parent::__construct($resource);
-
-        $this->apiUrl = config('app.admin_api_url');
-        $this->imagesBaseUrl = config('upmenu.paths.images.dishes');
-    }
-
     /**
      * Transform the resource into an array.
      *
@@ -30,7 +20,7 @@ class DisheResource extends JsonResource
             'name' => $this->name,
             'price' => (float) $this->price,
             'description' => $this->description,
-            'photo' => $this->when($this->photo, "{$this->apiUrl}/storage/{$this->imagesBaseUrl}{$this->photo}"),
+            'photo' => $this->when($this->photo, Storage::disk('dishe_photos')->url($this->photo)),
             'category' => new CategoryResource($this->category),
             'weight' => $this->weight,
             'kcal' => $this->kcal,

@@ -4,27 +4,16 @@ namespace App\Http\Resources\Public;
 
 use App\Http\Resources\MenuResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectResource extends JsonResource
 {
-    private $apiUrl;
-    private $imagesBaseUrl;
-
-    public function __construct($resource)
-    {
-        parent::__construct($resource);
-
-        $this->apiUrl = config('app.admin_api_url');
-        $this->imagesBaseUrl = config('upmenu.paths.images.projects');
-    }
-
     /**
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
      */
-
     public function toArray($request)
     {
         return [
@@ -33,7 +22,8 @@ class ProjectResource extends JsonResource
             'type' => $this->type,
             'active' => $this->active,
             'alias' => $this->alias,
-            'logo' => $this->when($this->logo, "{$this->apiUrl}/storage/{$this->imagesBaseUrl}{$this->logo}"),
+            'logo' => $this->when($this->logo, Storage::disk('project_logos')->url($this->logo)),
+            'cover' => $this->when($this->cover, Storage::disk('project_covers')->url($this->cover)),
             'menus' => MenuResource::collection($this->menus),
             'settings' => new SettingsResource($this->settings),
         ];

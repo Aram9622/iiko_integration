@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Integration;
 use App\Models\IntegrationIiko;
+use App\Services\Media\Conversions\CoverConversion;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\BaseController;
 use App\Http\Resources\ProjectResource;
@@ -19,11 +19,15 @@ use App\Helpers\ResponseHelper;
 
 class ProjectController extends BaseController
 {
-    protected $imageRepository;
+    protected ImageRepository $logoRepository;
+
+    protected ImageRepository $coverRepository;
 
     public function __construct(ImageRepository $imageRepository)
     {
-        $this->imageRepository = $imageRepository;
+        $this->logoRepository = $imageRepository->disk('project_logos');
+
+        $this->coverRepository = $imageRepository->disk('project_covers');
     }
 
     public function show(Project $project)
@@ -38,7 +42,8 @@ class ProjectController extends BaseController
         DB::transaction(function () use($project) {
             // TODO: добавлять изображения в таблицу БД (после чего поменять местами)
             $project->delete();
-            $this->imageRepository->deleteImage($project->logo, config('upmenu.paths.images.projects'));
+            $this->logoRepository->deleteImage($project->logo);
+            $this->coverRepository->deleteImage($project->cover);
         });
 
         return $this->baseJson(message: ResponseHelper::success(__('projects.messages.deleted')));
@@ -46,17 +51,30 @@ class ProjectController extends BaseController
 
     public function update(ProjectUpdateRequest $request, Project $project)
     {
-        $isLogo = $request->hasFile('logo');
-        $isNullableLogo = $request->has('logo') && !$isLogo;
-        $isDeleteLogo = $project->logo && ($isNullableLogo || $isLogo);
         $fields = $request->validated();
 
+        $isLogo = !empty($fields['logo']);
+        $isNullableLogo = isset($fields['logo']) && !$isLogo;
+        $isDeleteLogo = $project->logo && ($isNullableLogo || $isLogo);
+
+        $isCover = !empty($fields['cover']);
+        $isNullableCover = isset($fields['cover']) && !$isCover;
+        $isDeleteCover = $project->logo && ($isNullableCover || $isCover);
+
         if ($isLogo) {
-            $fields['logo'] = $this->imageRepository->saveImage($request->logo, config('upmenu.paths.images.projects'));
+            $fields['logo'] = $this->logoRepository->saveImage($fields['logo']);
         }
 
         if ($isDeleteLogo) {
-            $this->imageRepository->deleteImage($project->logo, config('upmenu.paths.images.projects'));
+            $this->logoRepository->deleteImage($project->logo);
+        }
+
+        if ($isCover) {
+            $fields['cover'] = $this->coverRepository->saveImage($fields['cover']);
+        }
+
+        if ($isDeleteCover) {
+            $this->coverRepository->deleteImage($project->cover);
         }
 
         $project->fill($fields);
@@ -69,11 +87,15 @@ class ProjectController extends BaseController
     {
         $fields = [...$request->validated(), ...$request->only(['user_id'])];
 
-        if ($request->hasFile('logo')) {
-            $fields['logo'] = $this->imageRepository->saveImage($request->logo, config('upmenu.paths.images.projects'));
+        if (!empty($fields['logo'])) {
+            $fields['logo'] = $this->logoRepository->saveImage($fields['logo']);
         }
 
-        $project = new Project();
+        if (!empty($fields['cover'])) {
+            $fields['cover'] = $this->coverRepository->saveImage($fields['cover'], new CoverConversion);
+        }
+
+        $project = new Project($fields);
 
         $project->fill($fields);
         $project->saveOrFail();
@@ -123,7 +145,7 @@ class ProjectController extends BaseController
                 'valid_till' => today()->endOfYear(),
                 # 'valid_till' => $tariff->isDynamicTariff() ? today()->addYear()->endOfDay() : today()->addDays(30)->endOfDay(),
             ]);
-    
+
             # если мы переходим на динамический тариф, деактивируем фиксированный
             # после реализации оплаты фиксированного тарифа, сделать только при переходе на динамический тариф
             $project->deactivateCurrentSubscription();

@@ -44,6 +44,38 @@ return [
             'throw' => false,
         ],
 
+        'project_logos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/images/projects/logos'),
+            'url' => env('APP_ADMIN_API_URL', '').'/storage/images/projects/logos',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
+        'project_covers' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/images/projects/covers'),
+            'url' => env('APP_ADMIN_API_URL', '').'/storage/images/projects/covers',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
+        'dishe_photos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/images/dishes/photos'),
+            'url' => env('APP_ADMIN_API_URL', '').'/storage/images/dishes/photos',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
+        'user_avatars' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/images/users/avatars'),
+            'url' => env('APP_ADMIN_API_URL', '').'/storage/images/users/avatars',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

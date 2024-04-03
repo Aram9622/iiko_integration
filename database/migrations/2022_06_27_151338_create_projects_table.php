@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('alias')->unique()->nullable();
             $table->string('logo')->nullable();
+            $table->string('cover')->nullable();
             $table->string('tips')->nullable();
             $table->tinyInteger('type')->default(Project::TYPES['POINT']);
             $table->boolean('active')->default(1)->index();

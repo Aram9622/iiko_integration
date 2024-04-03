@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends BaseController
 {
-    protected $imageRepository;
+    protected ImageRepository $imageRepository;
 
     public function __construct(ImageRepository $imageRepository)
     {
-        $this->imageRepository = $imageRepository;
+        $this->imageRepository = $imageRepository->disk('user_avatars');
     }
 
     public function show(Request $request)
@@ -34,11 +34,11 @@ class UserController extends BaseController
         $fields = $request->validated();
 
         if ($isAvatar) {
-            $fields['avatar'] = $this->imageRepository->saveImage($request->avatar, config('upmenu.paths.images.users'));
+            $fields['avatar'] = $this->imageRepository->saveImage($request->avatar);
         }
 
         if ($isDeleteAvatar) {
-            $this->imageRepository->deleteImage($user->avatar, config('upmenu.paths.images.users'));
+            $this->imageRepository->deleteImage($user->avatar);
         }
 
         if ($request->has('password_current')) {
@@ -65,13 +65,13 @@ class UserController extends BaseController
 
         return $this->baseJson(message: ResponseHelper::success(__('users.messages.confirmed.email.now')));
     }
-    
+
     public function confirmEmailSend(Request $request)
     {
         if ($request->user()->hasVerifiedEmail()) {
             return $this->baseJson(success: false, status: 400, message: ResponseHelper::error(__('users.messages.confirmed.email.before')));
         }
-        
+
         event(new EmailConfirmationEvent($request->user()));
 
         return $this->baseJson(message: ResponseHelper::success(__('users.messages.confirmed.email.send')));

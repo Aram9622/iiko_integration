@@ -15,11 +15,11 @@ use Illuminate\Support\Facades\DB;
 
 class DisheController extends BaseController
 {
-    protected $imageRepository;
+    protected ImageRepository $imageRepository;
 
     public function __construct(ImageRepository $imageRepository)
     {
-        $this->imageRepository = $imageRepository;
+        $this->imageRepository = $imageRepository->disk('dishe_photos');
     }
 
     public function show(Project $project, Menu $menu, Dishe $dishe)
@@ -32,7 +32,7 @@ class DisheController extends BaseController
         $fields = $request->validated();
 
         if ($request->hasFile('photo')) {
-            $fields['photo'] = $this->imageRepository->saveImage($request->photo, config('upmenu.paths.images.dishes'));
+            $fields['photo'] = $this->imageRepository->saveImage($request->photo);
         }
 
         $menu->dishes()->create($fields);
@@ -48,11 +48,11 @@ class DisheController extends BaseController
         $fields = $request->validated();
 
         if ($isPhoto) {
-            $fields['photo'] = $this->imageRepository->saveImage($request->photo, config('upmenu.paths.images.dishes'));
+            $fields['photo'] = $this->imageRepository->saveImage($request->photo);
         }
 
         if ($isDeletePhoto) {
-            $this->imageRepository->deleteImage($dishe->photo, config('upmenu.paths.images.dishes'));
+            $this->imageRepository->deleteImage($dishe->photo);
         }
 
         $dishe->fill($fields);
@@ -66,7 +66,7 @@ class DisheController extends BaseController
         DB::transaction(function () use($dishe) {
             // TODO: добавлять изображения в таблицу БД (после чего поменять местами)
             $dishe->delete();
-            $this->imageRepository->deleteImage($dishe->photo, config('upmenu.paths.images.dishes'));
+            $this->imageRepository->deleteImage($dishe->photo);
         });
 
         return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.deleted')));

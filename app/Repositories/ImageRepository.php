@@ -2,52 +2,56 @@
 
 namespace App\Repositories;
 
+use App\Services\Media\Conversions\MediaConversion;
+use App\Services\Media\Conversions\ThumbnailConversion;
 use Exception;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Storage;
-
-use Image;
+use Intervention\Image\Facades\Image;
 
 class ImageRepository
 {
-    public function saveImage($image, $to, $w = 200, $h = 200)
+    public function __construct(
+        protected string $disk = 'public'
+    ) {}
+
+    public function disk(string $disk): self
     {
-        [$x, $y] = [0, 0];
+        $this->disk = $disk;
 
-        $image = Image::make($image);
+        return new self($disk);
+    }
 
-        $width = $image->width();
-        $height = $image->height();
+    public function saveImage(mixed $file, ?MediaConversion $conversion = new ThumbnailConversion): string
+    {
+        $image = Image::make($file)
+            ->orientate();
 
-        if ($width > $height) {
-            $x = floor(($width - $height) / 2);
-            $width = $height;
+        if ($conversion) {
+            $conversion->manipulate($image);
         }
 
-        if ($width < $height) {
-            $y = floor(($height - $width) / 2);
-            $height = $width;
-        }
+        $format = match ($image->mime()) {
+            'image/png' => 'png',
+            default => 'jpg',
+        };
 
-        $image->crop($width, $height, $x, $y);
-        $image->resize($w, $h);
-        $image->encode('jpg');
-        $image->orientate();
+        $image->encode($format);
 
-        $name = uniqid() .'_'. $w .'_'. $h .'.jpg';
-        $path = $to .'/'. $name;
+        $name = uniqid() .'_'. $image->width() .'_'. $image->height() . '.' . $format;
 
-        if (Storage::disk('public')->put($path, $image)) {
+        if (Storage::disk($this->disk)->put($name, $image)) {
             return $name;
         }
 
         throw new Exception('Невозможно сохранить изображение');
     }
 
-    public function deleteImage($image, $from)
+    public function deleteImage($image): void
     {
-        if (!$image) return;
-        $path = $from . $image;
-        Storage::disk('public')->delete($path);
+        if (!$image) {
+            return;
+        }
+
+        Storage::disk($this->disk)->delete($image);
     }
 }
