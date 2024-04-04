@@ -70,7 +70,7 @@ class ProjectController extends BaseController
         }
 
         if ($isCover) {
-            $fields['cover'] = $this->coverRepository->saveImage($fields['cover']);
+            $fields['cover'] = $this->coverRepository->saveImage($fields['cover'], new CoverConversion);
         }
 
         if ($isDeleteCover) {
