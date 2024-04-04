@@ -9,9 +9,15 @@ pipeline {
         stage("Build api") {
             steps {
                 script {
+                    docker.build(env.IMAGE_TAG)
+                }
+            }
+        }
+        stage("Push api") {
+            steps {
+                script {
                     docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
-                        def customImage = docker.build(env.IMAGE_TAG)
-                        customImage.push()
+                        docker.image(env.IMAGE_TAG).push()
                     }
                 }
             }
@@ -19,9 +25,15 @@ pipeline {
         stage("Build ws") {
             steps {
                 script {
+                    docker.build(env.IMAGE_TAG_WS, "--file Dockerfile_ws .")
+                }
+            }
+        }
+        stage("Push ws") {
+            steps {
+                script {
                     docker.withRegistry('http://194.67.111.197:8123/repository/up-menu/', 'credentials-nexus') {
-                        def customImage = docker.build(env.IMAGE_TAG_WS, "--file Dockerfile_ws .")
-                        customImage.push(env.IMAGE_VERSION)
+                        docker.image(env.IMAGE_TAG_WS).push()
                     }
                 }
             }
