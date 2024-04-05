@@ -16,15 +16,9 @@ class Dishe extends Model
         'category_id',
         'name',
         'description',
-        'price',
         'photo',
         'order',
         'active',
-        'weight',
-        'kcal',
-        'proteins',
-        'fats',
-        'carbohydrates',
     ];
 
     protected $casts = [
@@ -39,6 +33,16 @@ class Dishe extends Model
 
     public function category() {
         return $this->belongsTo(Category::class);
+    }
+
+    public function sizes()
+    {
+        return $this->hasMany(DisheSize::class);
+    }
+
+    public function activeSizes()
+    {
+        return $this->sizes()->active();
     }
 
     # scopes
@@ -57,5 +61,17 @@ class Dishe extends Model
         }
 
         return $query->whereIn('id', $id)->Active();
+    }
+
+    # helpers
+
+    public function hasMaxNumberOfSizes(): bool
+    {
+        return $this->sizes()->count() >= config('app.max_sizes_per_dish');
+    }
+
+    public function hasMinNumberOfSizes(): bool
+    {
+        return $this->sizes()->count() === 1;
     }
 }

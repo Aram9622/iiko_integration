@@ -18,15 +18,10 @@ class DisheResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'price' => (float) $this->price,
-            'weight' => $this->weight,
-            'kcal' => $this->kcal,
-            'proteins' => $this->proteins,
-            'fats' => $this->fats,
-            'carbohydrates' => $this->carbohydrates,
             'active' => (bool) $this->active,
             'description' => $this->whenNotNull($this->description),
             'photo' => $this->when($this->photo, Storage::disk('dishe_photos')->url($this->photo)),
+            'sizes' => DisheSizeResource::collection($this->activeSizes),
         ];
     }
 }

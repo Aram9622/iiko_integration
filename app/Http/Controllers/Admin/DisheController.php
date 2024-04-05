@@ -24,6 +24,8 @@ class DisheController extends BaseController
 
     public function show(Project $project, Menu $menu, Dishe $dishe)
     {
+        $dishe->load(['sizes']);
+
         return $this->baseJson(data: new DisheResource($dishe));
     }
 
@@ -35,7 +37,13 @@ class DisheController extends BaseController
             $fields['photo'] = $this->imageRepository->saveImage($request->photo);
         }
 
-        $menu->dishes()->create($fields);
+        DB::transaction(function () use ($menu, $fields) {
+            $dish = $menu->dishes()->create($fields);
+
+            if (!empty($fields['sizes'])) {
+                $dish->sizes()->createMany($fields['sizes']);
+            }
+        });
 
         return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.created')), status: 201);
     }

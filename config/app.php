@@ -10,6 +10,9 @@ return [
     'tariff_price' => env('APP_TARIFF_PRICE', 1990),
     'tariff_percent' => env('APP_TARIFF_PERCENT', 0.5),
 
+    'max_sizes_per_dish' => env('APP_MAX_SIZES_PER_DISH', 3),
+    'max_size_price' => env('APP_MAX_SIZE_PRICE', 150000),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name

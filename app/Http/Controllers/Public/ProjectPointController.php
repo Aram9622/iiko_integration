@@ -10,7 +10,8 @@ use App\Models\Project;
 
 class ProjectPointController extends BaseController
 {
-  public function showProject(Project $project) {
+  public function showProject(Project $project)
+  {
     $project->load([
         'settings',
         'menus' => function($query) {
@@ -21,8 +22,9 @@ class ProjectPointController extends BaseController
     return new ProjectResource($project);
   }
 
-  public function showMenu(Project $project, Menu $menu) {
-    $menu->load('activeCategoriesWithDishes.activeDishes');
+  public function showMenu(Project $project, Menu $menu)
+  {
+    $menu->load('activeCategoriesWithDishes.activeDishes.activeSizes');
 
     abort_if($menu->activeCategoriesWithDishes->isEmpty(), 404);
 

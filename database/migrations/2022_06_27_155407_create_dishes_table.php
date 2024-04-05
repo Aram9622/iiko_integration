@@ -20,14 +20,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('categories')->nullable();
             $table->string('name');
             $table->string('description', 1000)->nullable();
-            $table->decimal('price', 12, 2)->nullable()->default(0);
             $table->string('photo')->nullable();
-
-            $table->decimal('weight', 12, 2)->nullable();
-            $table->decimal('kcal', 12, 2)->nullable();
-            $table->decimal('proteins', 12, 2)->nullable();
-            $table->decimal('fats', 12, 2)->nullable();
-            $table->decimal('carbohydrates', 12, 2)->nullable();
 
             $table->boolean('active')->default(1)->index();
             // TODO: добавить поле количество (по окончании нельзя купить)

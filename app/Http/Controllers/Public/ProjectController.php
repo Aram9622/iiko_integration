@@ -56,8 +56,9 @@ class ProjectController extends BaseController
         return new OrderResource($table->currentOrder);
     }
 
-    public function showMenu(Table $table, Menu $menu) {
-        $menu->load('activeCategoriesWithDishes.activeDishes');
+    public function showMenu(Table $table, Menu $menu)
+    {
+        $menu->load('activeCategoriesWithDishes.activeDishes.activeSizes');
 
         abort_if($menu->activeCategoriesWithDishes->isEmpty(), 404);
 
@@ -67,7 +68,7 @@ class ProjectController extends BaseController
     public function callWaiter(TableAlertCreateRequest $request, Table $table)
     {
         $table->alerts()->create($request->validated());
-        
+
         return $this->baseJson(message: ResponseHelper::success('Мы оповестили официанта, он скоро подойдет'), status: 201);
     }
 
@@ -82,7 +83,7 @@ class ProjectController extends BaseController
             $order = $table->project->orders()->create([
                 'table_id' => $table->id,
             ]);
-    
+
             collect($request->get('dishes'))->each(function ($dishe) use ($order) {
                 repeatCallback($dishe['quantity'], function() use($order, $dishe) {
                     $order->dishes()->attach($dishe['id'], [
@@ -97,7 +98,7 @@ class ProjectController extends BaseController
         $table->notify(new \App\Notifications\Websocket\Public\TableOrderCreationNotification());
         # уведомление для обновления списка заказов
         $table->project->notify(new \App\Notifications\Websocket\Admin\ProjectOrderCreationNotification());
-        
+
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.created')), status: 201);
     }
 
@@ -119,7 +120,7 @@ class ProjectController extends BaseController
 
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.update.success')));
     }
-    
+
     public function payOrder(OrderPayRequest $request, Table $table)
     {
         $table->load('currentOrder');

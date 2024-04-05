@@ -24,23 +24,39 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DisheSize extends Model
 {
-  use HasFactory;
+    use HasFactory;
 
-  protected $fillable = [];
+    protected $fillable = [
+        'name',
+        'price',
+        'weight',
+        'kcal',
+        'proteins',
+        'fats',
+        'carbohydrates',
+        'is_default',
+        'order',
+        'active',
+    ];
 
-  protected $casts = [
-      'active' => 'boolean',
-      'is_default' => 'boolean'
-  ];
+    protected $casts = [
+        'active' => 'boolean',
+        'is_default' => 'boolean'
+    ];
 
-  /**
-   * @return Attribute
-   */
-  protected function price(): Attribute
-  {
-    return Attribute::make(
-      get: fn (int $value) => $value / 100,
-      set: fn (float $value) => $value * 100,
-    );
-  }
+    /**
+     * @return Attribute
+     */
+    protected function price(): Attribute
+    {
+        return Attribute::make(
+            get: fn(int $value) => (float) ($value / 100),
+            set: fn(float $value) => $value * 100,
+        );
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('active', 1);
+    }
 }

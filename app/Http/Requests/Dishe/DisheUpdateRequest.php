@@ -21,13 +21,7 @@ class DisheUpdateRequest extends BaseRequest
             ],
             'name' => ['string', 'min:1', 'max:255'],
             'description' => ['nullable', 'string', 'min:1', 'max:1000'],
-            'price' => ['numeric', 'between:0,150000'],
             'photo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
-            'weight' => ['nullable', 'numeric', 'between:0,32767'],
-            'kcal' => ['nullable', 'numeric', 'between:0,32767'],
-            'proteins' => ['nullable', 'numeric', 'between:0,32767'],
-            'fats' => ['nullable', 'numeric', 'between:0,32767'],
-            'carbohydrates' => ['nullable', 'numeric', 'between:0,32767'],
             'order' => ['numeric', 'min:0', 'max:32767'],
             'active' => ['boolean'],
         ];

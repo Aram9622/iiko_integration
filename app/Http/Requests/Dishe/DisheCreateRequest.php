@@ -11,7 +11,7 @@ class DisheCreateRequest extends FormRequest
 {
     public function rules()
     {
-        $rules = [
+        return [
             'category_id' => [
                 'required',
                 'numeric',
@@ -22,19 +22,24 @@ class DisheCreateRequest extends FormRequest
             ],
             'name' => ['required', 'string', 'min:1', 'max:255'],
             'description' => ['string', 'min:1', 'max:1000'],
-            'price' => ['required', 'between:0,150000'],
             # TODO: nullable нужен при создании позиции на FE
             # кейс: добавить изображение, затем сразу удалить, на BE уйдет пустая строка ~ nullable
             'photo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
-            'weight' => ['numeric', 'between:0,32767'],
-            'kcal' => ['numeric', 'between:0,32767'],
-            'proteins' => ['numeric', 'between:0,32767'],
-            'fats' => ['numeric', 'between:0,32767'],
-            'carbohydrates' => ['numeric', 'between:0,32767'],
             'order' => ['numeric', 'min:0', 'max:32767'],
+            'sizes' => ['required', 'array', 'min:1', 'max:' . config('app.max_sizes_per_dish')],
+            'sizes.*.name' => [
+                Rule::requiredIf(fn() => count($this->sizes) > 1),
+                'string',
+                'max:255',
+            ],
+            'sizes.*.price' => ['required', 'between:0,' . config('app.max_size_price')],
+            'sizes.*.weight' => ['numeric', 'between:0,32767'],
+            'sizes.*.kcal' => ['numeric', 'between:0,32767'],
+            'sizes.*.proteins' => ['numeric', 'between:0,32767'],
+            'sizes.*.fats' => ['numeric', 'between:0,32767'],
+            'sizes.*.carbohydrates' => ['numeric', 'between:0,32767'],
+            'sizes.*.is_default' => ['boolean'],
         ];
-
-        return $rules;
     }
 
     protected function prepareForValidation()

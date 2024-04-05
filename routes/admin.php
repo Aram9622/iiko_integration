@@ -87,10 +87,21 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
                         Route::get('/', 'getAll')->can('view', 'project');
                         Route::post('/', 'create')->can('createDishe', 'project');
 
-                        Route::get('/{dishe}', 'show')->can('view', 'project');
-                        Route::delete('/{dishe}', 'destroy')->can('destroyDishe', 'project');
-                        Route::patch('/{dishe}', 'update')->can('updateDishe', 'project');
-                        # Route::put('/{dishe}', 'update')->can('updateDishe', 'project');
+                        Route::prefix('/{dishe}')->group(function() {
+                            Route::get('/', 'show')->can('view', 'project');
+                            Route::delete('/', 'destroy')->can('destroyDishe', 'project');
+                            Route::patch('/', 'update')->can('updateDishe', 'project');
+                            # Route::put('/', 'update')->can('updateDishe', 'project');
+
+                            Route::controller(\App\Http\Controllers\Admin\DisheSizeController::class)->prefix('/sizes')->group(function() {
+                                Route::get('/', 'getAll')->can('view', 'project');
+                                Route::post('/', 'create')->can('createDishe', 'project');
+
+                                Route::get('/{size}', 'show')->can('view', 'project');
+                                Route::delete('/{size}', 'destroy')->can('destroyDishe', 'project');
+                                Route::patch('/{size}', 'update')->can('updateDishe', 'project');
+                            });
+                        });
                     });
 
                     Route::controller(\App\Http\Controllers\Admin\CategoryController::class)->prefix('/categories')->group(function() {

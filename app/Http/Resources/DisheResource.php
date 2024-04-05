@@ -22,11 +22,7 @@ class DisheResource extends JsonResource
             'description' => $this->description,
             'photo' => $this->when($this->photo, Storage::disk('dishe_photos')->url($this->photo)),
             'category' => new CategoryResource($this->category),
-            'weight' => $this->weight,
-            'kcal' => $this->kcal,
-            'proteins' => $this->proteins,
-            'fats' => $this->fats,
-            'carbohydrates' => $this->carbohydrates,
+            'sizes' => DisheSizeResource::collection($this->sizes),
             'order' => $this->order,
             'active' => $this->active,
         ];
