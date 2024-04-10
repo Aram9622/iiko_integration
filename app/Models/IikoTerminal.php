@@ -11,16 +11,41 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $project_id
  * @property string $external_uuid
  * @property string $name
- * @property int $type
+ * @property int|null $type
  * @property boolean $active
  */
 class IikoTerminal extends Model
 {
-  use HasFactory;
+    use HasFactory;
 
-  protected $fillable = [];
+    const TYPES = [
+        'MAIN' => 1,
+        'RESERVE' => 2,
+    ];
 
-  protected $casts = [
-    'active' => 'boolean'
-  ];
+    protected $fillable = [
+        'name',
+        'type',
+        'active',
+    ];
+
+    protected $casts = [
+        'type' => 'integer',
+        'active' => 'boolean'
+    ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('active', 1);
+    }
+
+    public function isMainType(): bool
+    {
+        return $this->type === self::TYPES['MAIN'];
+    }
+
+    public function isReserveType(): bool
+    {
+        return $this->type === self::TYPES['RESERVE'];
+    }
 }

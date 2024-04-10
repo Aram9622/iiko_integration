@@ -6,6 +6,7 @@ use App\Events\ProjectCreatedEvent;
 use App\Events\ProjectDeletedEvent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
@@ -100,6 +101,11 @@ class Project extends Model
     public function integration(): HasOne
     {
         return $this->hasOne(Integration::class, 'project_id', 'id');
+    }
+
+    public function iikoTerminals(): HasMany
+    {
+        return $this->hasMany(IikoTerminal::class);
     }
 
     # scopes

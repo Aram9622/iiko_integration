@@ -13,11 +13,11 @@ class DisheSizeCreateRequest extends FormRequest
         return [
             'name' => ['string', 'max:255'],
             'price' => ['required', 'between:0,' . config('app.max_size_price')],
-            'weight' => ['numeric', 'between:0,32767'],
-            'kcal' => ['numeric', 'between:0,32767'],
-            'proteins' => ['numeric', 'between:0,32767'],
-            'fats' => ['numeric', 'between:0,32767'],
-            'carbohydrates' => ['numeric', 'between:0,32767'],
+            'weight' => ['nullable', 'numeric', 'between:0,32767'],
+            'kcal' => ['nullable', 'numeric', 'between:0,32767'],
+            'proteins' => ['nullable', 'numeric', 'between:0,32767'],
+            'fats' => ['nullable', 'numeric', 'between:0,32767'],
+            'carbohydrates' => ['nullable', 'numeric', 'between:0,32767'],
             'is_default' => ['boolean'],
         ];
     }

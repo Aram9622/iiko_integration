@@ -73,6 +73,12 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
                 Route::patch('/', 'updateSettings')->can('update', 'project');
             });
 
+            Route::controller(\App\Http\Controllers\Admin\IikoTerminalController::class)->prefix('/iiko/terminals')->group(function() {
+                Route::get('/', 'getAll');
+                Route::patch('/{iikoTerminal}', 'update');
+                Route::delete('/{iikoTerminal}', 'destroy');
+            });
+
             Route::controller(\App\Http\Controllers\Admin\MenuController::class)->prefix('/menu')->group(function() {
                 Route::get('/', 'getAll')->can('view', 'project');
                 Route::post('/', 'create')->can('createMenu', 'project');

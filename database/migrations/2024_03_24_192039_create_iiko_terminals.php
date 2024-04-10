@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('project_id')->constrained('projects')->cascadeOnDelete();
             $table->string('external_uuid');
             $table->string('name');
-            $table->tinyInteger('type')->default(0)->comment('1 - main, 2 - reserve, 0 - other');
+            $table->tinyInteger('type')->nullable()->comment('1 - main, 2 - reserve, null - other');
             $table->boolean('active');
             $table->timestamps();
 
