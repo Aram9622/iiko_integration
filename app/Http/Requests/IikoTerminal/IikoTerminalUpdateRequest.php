@@ -4,6 +4,7 @@ namespace App\Http\Requests\IikoTerminal;
 
 use App\Http\Requests\BaseRequest;
 use App\Models\IikoTerminal;
+use App\Rules\IikoTerminalActiveRule;
 use App\Rules\IikoTerminalTypeRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -23,7 +24,10 @@ class IikoTerminalUpdateRequest extends BaseRequest
                 Rule::in(array_values(IikoTerminal::TYPES)),
                 new IikoTerminalTypeRule($this->iikoTerminal),
             ],
-            'active' => ['boolean'],
+            'active' => [
+                'boolean',
+                new IikoTerminalActiveRule($this->iikoTerminal),
+            ],
         ];
     }
 

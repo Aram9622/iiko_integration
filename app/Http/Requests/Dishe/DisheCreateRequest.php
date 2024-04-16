@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Dishe;
 
+use App\Rules\DisheSizesRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -26,7 +27,13 @@ class DisheCreateRequest extends FormRequest
             # кейс: добавить изображение, затем сразу удалить, на BE уйдет пустая строка ~ nullable
             'photo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
             'order' => ['numeric', 'min:0', 'max:32767'],
-            'sizes' => ['required', 'array', 'min:1', 'max:' . config('app.max_sizes_per_dish')],
+            'sizes' => [
+                'required',
+                'array',
+                'min:1',
+                'max:' . config('app.max_sizes_per_dish'),
+                new DisheSizesRule,
+            ],
             'sizes.*.name' => [
                 Rule::requiredIf(fn() => count($this->sizes) > 1),
                 'string',

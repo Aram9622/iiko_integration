@@ -31,7 +31,15 @@ class DisheSizeController extends BaseController
 
         $fields = $request->validated();
 
-        $dishe->sizes()->create($fields);
+        \DB::transaction(function() use ($dishe, $fields) {
+            $size = $dishe->sizes()->create($fields);
+
+            if ($size->is_default) {
+                $dishe->sizes()
+                    ->whereKeyNot($size->id)
+                    ->update(['is_default' => false]);
+            }
+        });
 
         return $this->baseJson(message: ResponseHelper::success(__('dishe_sizes.messages.create.success')), status: 201);
     }
@@ -40,7 +48,16 @@ class DisheSizeController extends BaseController
     {
         $fields = $request->validated();
 
-        $size->fill($fields)->saveOrFail();
+        \DB::transaction(function () use ($dishe, $size, $fields) {
+            $size->fill($fields)->saveOrFail();
+
+            if ($size->is_default) {
+                $dishe->sizes()
+                    ->whereKeyNot($size->id)
+                    ->update(['is_default' => false]);
+            }
+        });
+
 
         return $this->baseJson(message: ResponseHelper::success(__('dishe_sizes.messages.updated')));
     }

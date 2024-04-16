@@ -63,10 +63,18 @@ class DisheController extends BaseController
             $this->imageRepository->deleteImage($dishe->photo);
         }
 
-        $dishe->fill($fields);
-        $dishe->saveOrFail();
+        DB::transaction(function() use ($dishe, $fields) {
+            $dishe->fill($fields);
+            $dishe->saveOrFail();
 
-        return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.updated')));
+            if (!empty($fields['sizes'])) {
+                foreach ($fields['sizes'] as $size) {
+                    $dishe->sizes()->whereKey($size['id'])->update($size);
+                }
+            }
+        });
+
+        return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.update.success')));
     }
 
     public function destroy(Project $project, Menu $menu, Dishe $dishe)

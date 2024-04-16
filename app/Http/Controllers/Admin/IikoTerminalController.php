@@ -31,9 +31,17 @@ class IikoTerminalController extends BaseController
 
     public function destroy(Project $project, IikoTerminal $iikoTerminal)
     {
+        if ($iikoTerminal->isMainType()) {
+            return $this->baseJson(
+                success: false,
+                message: ResponseHelper::error(__('iiko_terminals.messages.delete.main')),
+                status: 400
+            );
+        }
+
         $iikoTerminal->delete();
 
-        return $this->baseJson(message: ResponseHelper::success(__('iiko_terminals.messages.deleted')));
+        return $this->baseJson(message: ResponseHelper::success(__('iiko_terminals.messages.delete.success')));
     }
 
     public function getAll(Project $project)
