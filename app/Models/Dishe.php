@@ -27,11 +27,13 @@ class Dishe extends Model
 
     # relations
 
-    public function menu() {
+    public function menu()
+    {
         return $this->belongsTo(Menu::class);
     }
 
-    public function category() {
+    public function category()
+    {
         return $this->belongsTo(Category::class);
     }
 

@@ -44,6 +44,13 @@ class DisheSize extends Model
         'is_default' => 'boolean'
     ];
 
+    # relations
+
+    public function dishe()
+    {
+        return $this->belongsTo(Dishe::class);
+    }
+
     /**
      * @return Attribute
      */

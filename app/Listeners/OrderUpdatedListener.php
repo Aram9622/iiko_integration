@@ -21,13 +21,13 @@ class OrderUpdatedListener
     /**
      * Handle the event.
      *
-     * @param  OrderUpdatedEvent $event
+     * @param OrderUpdatedEvent $event
      * @return void
      */
     public function handle(OrderUpdatedEvent $event)
     {
         $changes = collect($event->order->getChanges());
-        
+
         if ($changes->has('status')) {
             $this->statusChanged($event, $changes->get('status'));
         }
@@ -40,15 +40,8 @@ class OrderUpdatedListener
         $event->order->notify(new \App\Notifications\Websocket\Public\OrderUpdateNotification());
     }
 
-    private function statusChanged($event, $status) {
-        if ($status === Order::PAID) {
-            if ($event->order->isPaymentByCash()) {
-                $event->order->paid_at = now();
-                # сохранение заказа без отправки событий
-                $event->order->saveQuietly();
-            }
-        }
-
+    private function statusChanged(OrderUpdatedEvent $event, $status)
+    {
         if (in_array($status, [Order::CLOSE, Order::CANCEL])) {
             # отмена оповещений без отправки событий
             $event->order->table->alerts()->ByStatus([TableAlert::NEW])->update(['status' => TableAlert::CANCELED]);

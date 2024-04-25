@@ -33,7 +33,12 @@ class Table extends Model
 
     public function currentOrder()
     {
-        return $this->belongsTo(Order::class, 'id', 'table_id')->with(['user', 'dishes'])->ByStatus([Order::NEW, Order::WORK]);
+        return $this->belongsTo(Order::class, 'id', 'table_id')
+            ->with([
+                'user',
+                'details.disheSize.dishe',
+            ])
+            ->ByStatus([Order::NEW, Order::WORK]);
     }
 
     public function orders()
@@ -78,7 +83,7 @@ class Table extends Model
             return $query->whereIn('status', is_array($status) ? $status : [$status]);
         });
     }
-    
+
     public function scopeFree($query) {
         return $query->ExcludeStatus([Order::NEW, Order::WORK]);
     }

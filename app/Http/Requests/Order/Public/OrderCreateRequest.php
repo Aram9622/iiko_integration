@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Order\Public;
 
 use App\Models\Order;
-use App\Rules\DishesRule;
+use App\Rules\OrderDisheSizesRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -25,7 +25,7 @@ class OrderCreateRequest extends FormRequest
                     return $query->where('table_id', $this->table_id)->whereIn('status', [Order::NEW, Order::WORK]);
                 }),
             ],
-            'dishes' => ['required', 'array', 'min:1', new DishesRule($this->table->project)],
+            'dishe_sizes' => ['required', 'array', 'min:1', new OrderDisheSizesRule($this->table->project)],
         ];
     }
 

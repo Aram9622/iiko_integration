@@ -9,26 +9,27 @@ use App\Http\Resources\Public\TableResource;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Order\Public\OrderCreateRequest;
 use App\Http\Requests\Order\Public\OrderPayRequest;
-use App\Http\Requests\OrderDishe\Public\OrderDisheRequest;
+use App\Http\Requests\OrderDetail\Public\OrderDetailRequest;
 use App\Http\Requests\TableAlert\Public\TableAlertCreateRequest;
 use App\Http\Resources\Public\ProjectResource;
-use App\Models\Dishe;
+use App\Models\DisheSize;
 use App\Models\Menu;
+use App\Models\OrderDetail;
+use App\Models\Payment;
 use App\Models\Table;
 use App\Presenters\OrderPayPresenter;
 use App\Services\PaymentService;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class ProjectController extends BaseController
 {
-    private $paymentService;
+    public function __construct(
+        private PaymentService $paymentService
+    ) {}
 
-    public function __construct(PaymentService $paymentService)
+    public function showProject(Table $table)
     {
-        $this->paymentService = $paymentService;
-    }
-
-    public function showProject(Table $table) {
         $project = $table->project;
 
         $project->load([
@@ -41,15 +42,16 @@ class ProjectController extends BaseController
         return new ProjectResource($project);
     }
 
-    public function showTable(Table $table) {
-        $table->load(['currentOrder']);
+    public function showTable(Table $table)
+    {
+        $table->load(['currentOrder.details.disheSize.dishe']);
 
         return $this->baseJson(data: new TableResource($table));
     }
 
     public function showOrder(Table $table)
     {
-        $table->load('currentOrder');
+        $table->load('currentOrder.details.disheSize.dishe');
 
         abort_if(!$table->currentOrder, 404);
 
@@ -84,11 +86,12 @@ class ProjectController extends BaseController
                 'table_id' => $table->id,
             ]);
 
-            collect($request->get('dishes'))->each(function ($dishe) use ($order) {
-                repeatCallback($dishe['quantity'], function() use($order, $dishe) {
-                    $order->dishes()->attach($dishe['id'], [
-                        'comment' => $dishe['comment'] ?? null,
-                        'price' => Dishe::find($dishe['id'])->price,
+            collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
+                repeatCallback($disheSize['quantity'], function() use($order, $disheSize) {
+                    $order->details()->create([
+                        'dishe_size_id' => $disheSize['id'],
+                        'comment' => Arr::get($disheSize, 'comment'),
+                        'amount' => DisheSize::find($disheSize['id'])->price,
                     ]);
                 });
             });
@@ -102,16 +105,17 @@ class ProjectController extends BaseController
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.created')), status: 201);
     }
 
-    public function addDishes(OrderDisheRequest $request, Table $table)
+    public function addDetails(OrderDetailRequest $request, Table $table)
     {
         $table->load('currentOrder');
         $order = $table->currentOrder;
 
-        collect($request->get('dishes'))->each(function ($dishe) use ($order) {
-            repeatCallback($dishe['quantity'], function() use($order, $dishe) {
-                $order->dishes()->attach($dishe['id'], [
-                    'comment' => $dishe['comment'] ?? null,
-                    'price' => Dishe::find($dishe['id'])->price,
+        collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
+            repeatCallback($disheSize['quantity'], function() use($order, $disheSize) {
+                $order->details()->create([
+                    'dishe_size_id' => $disheSize['id'],
+                    'comment' => $disheSize['comment'] ?? null,
+                    'amount' => DisheSize::find($disheSize['id'])->price,
                 ]);
             });
         });
@@ -125,7 +129,23 @@ class ProjectController extends BaseController
     {
         $table->load('currentOrder');
 
-        $b2pOrder = $this->paymentService->registerOrder((new OrderPayPresenter($table))->format());
+        $type = $request->input('type') ?? Payment::TYPES['FULL'];
+        $orderDetailIds = $request->input('order_detail_ids') ?? $table->currentOrder->details()->unpaid()->notReverted()->pluck('id');
+
+        $amount = $table->currentOrder
+            ->details
+            ->whereIn('id', $orderDetailIds)
+            ->sum('amount');
+
+        $payment = $table->currentOrder->payments()->create([
+            'type' => $type,
+            'amount' => $amount,
+            'method' => Payment::PAYMENT_METHOD_CARD,
+        ]);
+
+        $payment->orderDetails()->attach($orderDetailIds);
+
+        $b2pOrder = $this->paymentService->registerOrder((new OrderPayPresenter($table, $payment))->format());
 
         return redirect($this->paymentService->createPaymentUrl([
             # required

@@ -4,14 +4,17 @@ namespace App\Models;
 
 use App\Events\OrderUpdatedEvent;
 use App\Events\OrderUpdatingEvent;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property OrderDetail[]|Collection $details
+ */
 class Order extends Model
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable;
 
     const NEW = 'new';
     const WORK = 'work';
@@ -19,21 +22,12 @@ class Order extends Model
     const CLOSE = 'close';
     const CANCEL = 'cancel';
 
-    const PAYMENT_TYPE_CASH = 1;
-    const PAYMENT_TYPE_CARD = 2;
-
     protected $fillable = [
         'project_id',
         'table_id',
         'user_id',
         'status',
         'total_person',
-        'payment_type',
-    ];
-
-    protected $casts = [
-        'paid_at' => 'datetime',
-        'paid_back_at' => 'datetime',
     ];
 
     protected $dispatchesEvents = [
@@ -41,31 +35,37 @@ class Order extends Model
         'updated' => OrderUpdatedEvent::class,
     ];
 
-    public function dishes()
+    # relations
+
+    public function details()
     {
-        # Требует название таблицы dishe_order, поэтому прописываем явно
-        # Добавление в ответ полей из связанной таблицы order_dishe
-        return $this->belongsToMany(Dishe::class, 'order_dishe')
-            ->withPivot(['id', 'price', 'quantity', 'comment', 'paid_back_at'])
-            ->orderByPivot('id', 'desc')
-            ->withTimestamps();
+        return $this->hasMany(OrderDetail::class);
     }
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function table() {
+    public function table()
+    {
         return $this->belongsTo(Table::class);
     }
 
-    public function project() {
+    public function project()
+    {
         return $this->belongsTo(Project::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 
     # scopes
 
-    public function scopeByUserId($query, $userId) {
+    public function scopeByUserId($query, $userId)
+    {
         return $query->where('user_id', $userId);
     }
 
@@ -74,25 +74,37 @@ class Order extends Model
         if (!is_array($status)) {
             $status = [$status];
         }
-        
+
         return $query->whereIn('status', $status);
     }
 
     # attributes
 
-    public function getTotalPriceAttribute() {
-        # Подсчет суммы невозвращенных позиций в связанной таблице order_dishe
-        return $this->dishes->whereNull('pivot.paid_back_at')->sum('pivot.price');
+    public function getTotalPriceAttribute()
+    {
+        # Подсчет суммы невозвращенных позиций в связанной таблице
+        return $this->details
+            ->whereNull('paid_back_at')
+            ->sum('amount');
+    }
+
+    public function getTotalUnpaidPriceAttribute()
+    {
+        # Подсчет суммы невозвращенных позиций в связанной таблице
+        return $this->details
+            ->whereNull('paid_back_at')
+            ->where('status', '!=', OrderDetail::PAID)
+            ->sum('amount');
     }
 
     # helpers
 
-    public function hasDishes()
+    public function hasDetails(): bool
     {
-        return $this->dishes()->exists();
+        return $this->details()->exists();
     }
 
-    public function canChangeStatus($status)
+    public function canChangeStatus($status): bool
     {
         switch ($this->status) {
             case self::NEW: return $status === self::WORK || $status === self::CANCEL;
@@ -104,7 +116,8 @@ class Order extends Model
         return false;
     }
 
-    public function canUpdate(string $type = 'order') {
+    public function canUpdate(string $type = 'order'): bool
+    {
         return match ($type) {
             'order' => in_array($this->status, [self::NEW, self::WORK]),
             'status' => in_array($this->status, [self::NEW, self::WORK, self::PAID, self::CLOSE]),
@@ -113,33 +126,49 @@ class Order extends Model
         };
     }
 
-    public function isPaid() {
-        return $this->paid_at !== null;
+    public function isPaid()
+    {
+        return $this->status === self::PAID;
     }
 
-    public function isReverted() {
+    public function isReverted(): bool
+    {
         return $this->paid_back_at !== null;
     }
 
-    public function isPaymentByCash() {
-        return $this->payment_type === self::PAYMENT_TYPE_CASH;
+    public function isPaymentByCash(): bool
+    {
+        # TODO после внедрения частичной оплаты нужно будет продумать то, что payments может быть несколько и с разным способом оплаты
+        return $this->payments()
+            ->byMethod(Payment::PAYMENT_METHOD_CASH)
+            ->exists();
     }
 
-    public function isPaymentByCard() {
-        return $this->payment_type === self::PAYMENT_TYPE_CARD;
+    public function isPaymentByCard(): bool
+    {
+        # TODO после внедрения частичной оплаты нужно будет продумать то, что payments может быть несколько и с разным способом оплаты
+        return $this->payments()
+            ->byMethod(Payment::PAYMENT_METHOD_CARD)
+            ->exists();
     }
 
-    public function canReverseByCard() {
+    public function canReverseByCard(): bool
+    {
         return $this->isPaymentByCard() && $this->isPaid() && !$this->isReverted();
     }
 
-    public function reverted() {
+    public function reverted(): void
+    {
         $this->status = self::CANCEL;
         $this->paid_back_at = now();
+
         $this->save();
     }
 
-    public function partlyReverted(array $orderDishesIds) {
-        $this->dishes()->newPivotStatement()->whereIn('id', $orderDishesIds)->update(['paid_back_at' => now()]);
+    public function partlyReverted(array $orderDetailIds): void
+    {
+        $this->details()
+            ->whereKey($orderDetailIds)
+            ->update(['paid_back_at' => now()]);
     }
 }

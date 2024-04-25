@@ -3,51 +3,55 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Order\OrderUpdateRequest;
-use App\Http\Requests\OrderDishe\OrderDisheRequest;
+use App\Http\Requests\OrderDetail\OrderDetailRequest;
+use App\Models\DisheSize;
+use App\Models\OrderDetail;
+use App\Models\Payment;
 use App\Models\Project;
 use App\Models\Order;
-
 use App\Http\Requests\Order\OrderCreateRequest;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\BaseController;
-use App\Http\Requests\OrderDishe\OrderDisheReverseRequest;
+use App\Http\Requests\OrderDetail\OrderDetailReverseRequest;
 use App\Http\Resources\OrderResource;
-use App\Models\Dishe;
 use App\Services\OrderService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends BaseController
 {
-    private $orderService;
-
-    public function __construct(OrderService $orderService)
-    {
-        $this->orderService = $orderService;
-    }
+    public function __construct(
+        private readonly OrderService $orderService
+    ) {}
 
     public function show(Project $project, Order $order)
     {
-        $order->load(['dishes', 'user', 'table', 'dishes']);
+        $order->load([
+            'user',
+            'table',
+            'details.disheSize.dishe',
+        ]);
 
         return $this->baseJson(data: new OrderResource($order));
     }
 
     public function create(OrderCreateRequest $request, Project $project)
     {
-        DB::transaction(function () use ($request, $project) {
+        DB::transaction(function () use ($request, $project)
+        {
             $order = $project->orders()->create($request->only('table_id'));
 
-            collect($request->get('dishes'))->each(function ($dishe) use ($order) {
-                repeatCallback($dishe['quantity'], function() use($order, $dishe) {
-                    $order->dishes()->attach($dishe['id'], [
-                        'comment' => Arr::get($dishe, 'comment'),
-                        'price' => Dishe::find($dishe['id'])->price,
+            collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
+                repeatCallback($disheSize['quantity'], function() use($order, $disheSize) {
+                    $order->details()->create([
+                        'dishe_size_id' => $disheSize['id'],
+                        'comment' => Arr::get($disheSize, 'comment'),
+                        'amount' => DisheSize::find($disheSize['id'])->price,
                     ]);
                 });
             });
         });
-        
+
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.created')), status: 201);
     }
 
@@ -63,7 +67,7 @@ class OrderController extends BaseController
             ->when(request('status'), function($query, $status) {
                 return $query->ByStatus($status);
             })
-            ->with(['user', 'table', 'dishes'])
+            ->with(['user', 'table', 'details.disheSize.dishe'])
             ->orderBy('id', 'desc')
             ->paginate(request('limit', 10));
 
@@ -79,21 +83,33 @@ class OrderController extends BaseController
 
     public function update(OrderUpdateRequest $request, Project $project, Order $order)
     {
-        $params = $request->validated();
+        DB::transaction(function() use ($request, $order)
+        {
+            if ($request->input('status') === Order::PAID) {
+                $order->payments()->create([
+                    'amount' => $order->total_price,
+                    'method' => Payment::PAYMENT_METHOD_CASH,
+                    'paid_at' => now(),
+                    'status' => Payment::PAID,
+                ]);
 
-        if ($request->get('status') === Order::PAID) {
-            $params['payment_type'] = Order::PAYMENT_TYPE_CASH;
-        }
+                $order->details()->update([
+                    'status' => OrderDetail::PAID,
+                ]);
+            }
 
-        $order->fill($params);
-        $order->saveOrFail();
+            $order->fill($request->validated());
+            $order->saveOrFail();
+        });
 
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.update.success')));
     }
 
-    public function destroyDishes(OrderDisheRequest $request, Project $project, Order $order)
+    public function destroyDetails(OrderDetailRequest $request, Project $project, Order $order)
     {
-        $order->dishes()->newPivotQuery()->whereIn('id', $request->get('order_dishe_ids'))->delete();
+        $order->details()
+            ->whereKey($request->get('order_detail_ids'))
+            ->delete();
 
         event(new \App\Events\OrderUpdatedEvent($order));
 
@@ -102,13 +118,14 @@ class OrderController extends BaseController
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.update.success')));
     }
 
-    public function addDishes(OrderDisheRequest $request, Project $project, Order $order)
+    public function addDetails(OrderDetailRequest $request, Project $project, Order $order)
     {
-        collect($request->get('dishes'))->each(function ($dishe) use ($order) {
-            repeatCallback($dishe['quantity'], function() use($order, $dishe) {
-                $order->dishes()->attach($dishe['id'], [
+        collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
+            repeatCallback($disheSize['quantity'], function() use($order, $disheSize) {
+                $order->details()->create([
+                    'dishe_size_id' => $disheSize['id'],
                     'comment' => $dishe['comment'] ?? null,
-                    'price' => Dishe::find($dishe['id'])->price,
+                    'amount' => DisheSize::find($disheSize['id'])->price,
                 ]);
             });
         });
@@ -120,14 +137,14 @@ class OrderController extends BaseController
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.update.success')));
     }
 
-    public function reverseOrder(OrderDisheReverseRequest $request, Project $project, Order $order)
+    public function reverseOrder(OrderDetailReverseRequest $request, Project $project, Order $order)
     {
-        $orderDisheIds = $request->get('order_dishe_ids');
-        $dishes = $order->dishes->whereIn('pivot.id', $orderDisheIds);
+        $orderDetailIds = $request->get('order_detail_ids');
+        $orderDetails = $order->details->whereIn('id', $orderDetailIds);
 
-        $this->orderService->reverse($order, $dishes);
+        $this->orderService->reverse($order, $orderDetails);
 
-        if ($order->dishes->whereNull('pivot.paid_back_at')->count() === $dishes->count()) {
+        if ($order->details->whereNull('paid_back_at')->count() === $orderDetails->count()) {
             return $this->baseJson(message: ResponseHelper::success(__('orders.messages.reverse.success')));
         }
 

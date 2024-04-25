@@ -2,12 +2,12 @@
 
 namespace App\Rules;
 
-use App\Models\Dishe;
+use App\Models\DisheSize;
 use App\Models\Order;
 use App\Models\Project;
 use Illuminate\Contracts\Validation\InvokableRule;
 
-class DishesRule implements InvokableRule
+class OrderDisheSizesRule implements InvokableRule
 {
     private Project $project;
     private ?Order $order;
@@ -32,32 +32,39 @@ class DishesRule implements InvokableRule
             '*.comment' => ['nullable', 'string', 'min:1', 'max:255'],
         ])->validate();
 
-        $dishesRequest = collect($value);
+        $disheSizesRequest = collect($value);
 
-        # получаем блюда по списку идентификаторов
-        $dishes = Dishe::ActiveById($dishesRequest->pluck('id'))->whereHas('menu', function ($query) {
-            return $query->where('project_id', $this->project->id)->Active();
-        })->get();
+        $disheSizes = DisheSize::query()
+            ->whereKey($disheSizesRequest->pluck('id'))
+            ->active()
+            ->whereHas('dishe', function($query) {
+                $query->active()->whereHas('menu', function ($query) {
+                    $query->where('project_id', $this->project->id)->active();
+                });
+            })
+            ->get();
 
         # проверяем, что получено столько же, сколько отправлено
-        if ($dishesRequest->count() !== $dishes->count()) {
+        if ($disheSizesRequest->count() !== $disheSizes->count()) {
             return $fail(__('validation.exists'));
         }
 
         # индексация по идентификатору
-        $quantityDishes = $dishesRequest->pluck('quantity', 'id');
+        $quantities = $disheSizesRequest->pluck('quantity', 'id');
 
         # подсчет суммы блюд
-        $totalDishes = $dishes->sum(function($dishe) use ($quantityDishes) {
-            return $quantityDishes[$dishe->id] * $dishe->price;
+        $totalDishes = $disheSizes->sum(function($disheSize) use ($quantities) {
+            return $quantities[$disheSize->id] * $disheSize->price;
         });
 
         # подсчет общей суммы заказа
         $total = $this->order ? $totalDishes + $this->order->totalPrice : $totalDishes;
 
         if ($total < $this->orderMinSum || $total > $this->orderMaxSum) {
-            // TODO: вынести в lang/ru
-            return $fail("Сумма заказа должна быть от {$this->orderMinSum} ₽ до {$this->orderMaxSum} ₽");
+            return $fail(__('orders.messages.create.total.range', [
+                'orderMinSum' => $this->orderMinSum,
+                'orderMaxSum' => $this->orderMaxSum,
+            ]));
         }
     }
 }

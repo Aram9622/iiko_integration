@@ -18,8 +18,8 @@ if (!function_exists('b2pSignature')) {
   }
 }
 
-if (!function_exists('b2pPriceFormat')) {
-  function b2pPriceFormat(float | int $price): int
+if (!function_exists('toUnitCurrency')) {
+  function toUnitCurrency(float | int $price): int
   {
     return ceil(round($price, 2) * 100);
   }

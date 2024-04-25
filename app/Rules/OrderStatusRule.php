@@ -32,7 +32,7 @@ class OrderStatusRule implements InvokableRule
         }
 
         # TODO: возможно, в будущем стоит просто удалять такие заказы
-        if ($value !== Order::CANCEL && !$this->order->hasDishes()) {
+        if ($value !== Order::CANCEL && !$this->order->hasDetails()) {
             return $fail('У пустого заказа смена статуса запрещена');
         }
     }

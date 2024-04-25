@@ -3,9 +3,12 @@
 namespace App\Http\Resources\Public;
 
 use App\Http\Resources\EmployeeResource;
-use App\Http\Resources\OrderDisheResource;
+use App\Models\Order;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Order
+ */
 class OrderResource extends JsonResource
 {
     /**
@@ -20,7 +23,7 @@ class OrderResource extends JsonResource
             'id' => $this->id,
             'status' => $this->status,
             'user' => new EmployeeResource($this->user),
-            'dishes' => OrderDisheResource::collection($this->dishes),
+            'details' => OrderDetailResource::collection($this->whenLoaded('details')),
             'totalPrice' => round($this->total_price, 2),
             'totalPerson' => $this->total_person,
             'createdAt' => $this->created_at,

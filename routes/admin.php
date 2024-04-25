@@ -145,8 +145,8 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
                     # Route::put('/', 'update')->can('view', 'project');
                     # Route::delete('/', 'destroy')->can('deleteOrder', 'project');
 
-                    Route::delete('/dishes', 'destroyDishes')->can('view', 'project');
-                    Route::patch('/dishes', 'addDishes')->can('view', 'project');
+                    Route::delete('/details', 'destroyDetails')->can('view', 'project');
+                    Route::patch('/details', 'addDetails')->can('view', 'project');
                     Route::patch('/reverse', 'reverseOrder')->can('reverseOrder', 'project');
                 });
             });

@@ -2,8 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\DisheSize;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin DisheSize
+ */
 class DisheSizeResource extends JsonResource
 {
     /**

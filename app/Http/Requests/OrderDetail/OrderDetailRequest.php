@@ -1,15 +1,21 @@
 <?php
 
-namespace App\Http\Requests\OrderDishe;
+namespace App\Http\Requests\OrderDetail;
 
 use App\Helpers\ResponseHelper;
-use App\Rules\DishesRule;
+use App\Models\Order;
+use App\Models\Project;
+use App\Rules\OrderDisheSizesRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
 
-class OrderDisheRequest extends FormRequest
+/**
+ * @property Project $project
+ * @property Order $order
+ */
+class OrderDetailRequest extends FormRequest
 {
     public function authorize()
     {
@@ -22,16 +28,22 @@ class OrderDisheRequest extends FormRequest
         {
             case 'PATCH':
                 return [
-                    'dishes' => ['required', 'array', 'min:1', new DishesRule($this->project, $this->order)],
+                    'dishe_sizes' => [
+                        'required',
+                        'array',
+                        'min:1',
+                        new OrderDisheSizesRule($this->project, $this->order)
+                    ],
                 ];
             case 'DELETE':
                 return [
-                    'order_dishe_ids' => ['required', 'array', 'min:1'],
-                    'order_dishe_ids.*' => [
-                        'numeric',
-                        Rule::exists('order_dishe', 'id')->where(function ($query) {
-                            return $query->where('order_id', $this->order->id);
-                        })
+                    'order_detail_ids' => ['required', 'array', 'min:1'],
+                    'order_detail_ids.*' => [
+                        'required',
+                        'integer',
+                        Rule::exists('order_details', 'id')
+                            ->where('order_id', $this->order->id)
+                            ->withoutTrashed(),
                     ],
                 ];
         }

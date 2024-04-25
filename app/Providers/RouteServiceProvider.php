@@ -30,12 +30,12 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->routes(function () {
             Route::middleware('api')
-                ->domain(config('app.admin_api_url'))
-                ->group(base_path('routes/admin.php'));
-
-            Route::middleware('api')
                 ->domain(config('app.api_url'))
                 ->group(base_path('routes/public.php'));
+
+            Route::middleware('api')
+                ->domain(config('app.admin_api_url'))
+                ->group(base_path('routes/admin.php'));
         });
     }
 

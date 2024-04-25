@@ -1,15 +1,19 @@
 <?php
 
-namespace App\Http\Requests\OrderDishe;
+namespace App\Http\Requests\OrderDetail;
 
 use App\Helpers\ResponseHelper;
+use App\Models\Order;
 use App\Rules\OrderReverseRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
 
-class OrderDisheReverseRequest extends FormRequest
+/**
+ * @property Order $order
+ */
+class OrderDetailReverseRequest extends FormRequest
 {
     public function authorize()
     {
@@ -20,14 +24,15 @@ class OrderDisheReverseRequest extends FormRequest
     {
         return [
             'b2p_id' => ['required', 'integer', 'min:1'],
-            'order_dishe_ids' => ['required', 'array', 'min:1'],
-            'order_dishe_ids.*' => [
-                'numeric',
-                Rule::exists('order_dishe', 'id')->where(function ($query) {
-                    return $query->where('order_id', $this->order->id)->whereNull('paid_back_at');
-                })
+            'order_detail_ids' => ['required', 'array', 'min:1'],
+            'order_detail_ids.*' => [
+                'required',
+                'integer',
+                Rule::exists('order_details', 'id')
+                    ->where('order_id', $this->order->id)
+                    ->whereNull('paid_back_at')
+                    ->withoutTrashed(),
             ],
-            'paid_at' => ['required', 'date', 'after:-3 day'],
             'paid_back_at' => [new OrderReverseRule()],
         ];
     }
@@ -36,7 +41,6 @@ class OrderDisheReverseRequest extends FormRequest
     {
         $this->merge([
             'b2p_id' => $this->order->b2p_id,
-            'paid_at' => $this->order->paid_at,
             'paid_back_at' => $this->order->paid_back_at,
         ]);
     }

@@ -1,14 +1,18 @@
 <?php
 
-namespace App\Http\Requests\OrderDishe\Public;
+namespace App\Http\Requests\OrderDetail\Public;
 
 use App\Helpers\ResponseHelper;
-use App\Rules\DishesRule;
+use App\Models\Table;
+use App\Rules\OrderDisheSizesRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Contracts\Validation\Validator;
 
-class OrderDisheRequest extends FormRequest
+/**
+ * @property Table $table
+ */
+class OrderDetailRequest extends FormRequest
 {
     public function authorize()
     {
@@ -18,7 +22,13 @@ class OrderDisheRequest extends FormRequest
     public function rules()
     {
         return [
-            'dishes' => ['required', 'array', 'min:1', new DishesRule($this->table->project, $this->table->currentOrder)],
+            'dishe_sizes' => [
+                'bail',
+                'required',
+                'array',
+                'min:1',
+                new OrderDisheSizesRule($this->table->project, $this->table->currentOrder),
+            ],
         ];
     }
 
