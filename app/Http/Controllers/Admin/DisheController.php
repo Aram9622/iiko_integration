@@ -24,7 +24,7 @@ class DisheController extends BaseController
 
     public function show(Project $project, Menu $menu, Dishe $dishe)
     {
-        $dishe->load(['sizes']);
+        $dishe->load(['sizes', 'category']);
 
         return $this->baseJson(data: new DisheResource($dishe));
     }
@@ -91,7 +91,7 @@ class DisheController extends BaseController
     public function getAll(Project $project, Menu $menu)
     {
         $positions = $menu->dishes()
-            ->with('category')
+            ->with('category', 'sizes')
             ->when(request('q'), function($query, $q) {
                 return $query->SearchByName($q);
             })
