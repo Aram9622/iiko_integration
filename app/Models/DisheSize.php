@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Class DisheSize
  *
+ * @property int $id
  * @property string $external_uuid
  * @property int $dishe_id
  * @property string $name
@@ -41,7 +42,12 @@ class DisheSize extends Model
 
     protected $casts = [
         'active' => 'boolean',
-        'is_default' => 'boolean'
+        'is_default' => 'boolean',
+        'weight' => 'float',
+        'kcal' => 'float',
+        'proteins' => 'float',
+        'fats' => 'float',
+        'carbohydrates' => 'float',
     ];
 
     # relations

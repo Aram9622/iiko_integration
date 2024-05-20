@@ -48,7 +48,8 @@ class DisheSizeController extends BaseController
     {
         $fields = $request->validated();
 
-        \DB::transaction(function () use ($dishe, $size, $fields) {
+        \DB::transaction(function () use ($dishe, $size, $fields)
+        {
             $size->fill($fields)->saveOrFail();
 
             if ($size->is_default) {
@@ -59,15 +60,24 @@ class DisheSizeController extends BaseController
         });
 
 
-        return $this->baseJson(message: ResponseHelper::success(__('dishe_sizes.messages.updated')));
+        return $this->baseJson(message: ResponseHelper::success(__('dishe_sizes.messages.update.success')));
     }
 
     public function destroy(Project $project, Menu $menu, Dishe $dishe, DisheSize $size)
     {
-        if ($dishe->hasMinNumberOfSizes()) {
+        if ($dishe->hasMinNumberOfSizes())
+        {
             return $this->baseJson(
                 success: false,
                 message: ResponseHelper::error(__('dishe_sizes.messages.delete.min')),
+                status: 400
+            );
+        }
+
+        if ($size->active && $dishe->sizes()->active()->count() === 1) {
+            return $this->baseJson(
+                success: false,
+                message: ResponseHelper::error(__('dishe_sizes.messages.delete.active')),
                 status: 400
             );
         }

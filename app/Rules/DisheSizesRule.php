@@ -8,12 +8,12 @@ class DisheSizesRule implements InvokableRule
 {
     public function __invoke($attribute, $value, $fail)
     {
-        if ($this->hasMultipleActiveSizes($value)) {
+        if ($this->hasMultipleDefaultSizes($value)) {
             $fail(__('dishes.messages.update.sizes.default'));
         }
     }
 
-    protected function hasMultipleActiveSizes(array $sizes): bool
+    protected function hasMultipleDefaultSizes(array $sizes): bool
     {
         return collect($sizes)
             ->where('is_default', true)

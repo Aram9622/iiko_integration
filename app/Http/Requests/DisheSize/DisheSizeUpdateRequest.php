@@ -3,9 +3,14 @@
 namespace App\Http\Requests\DisheSize;
 
 use App\Http\Requests\BaseRequest;
+use App\Models\DisheSize;
+use App\Rules\DisheSizeActiveRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
+/**
+ * @property DisheSize $size
+ */
 class DisheSizeUpdateRequest extends BaseRequest
 {
     public function rules()
@@ -20,7 +25,10 @@ class DisheSizeUpdateRequest extends BaseRequest
             'carbohydrates' => ['nullable', 'numeric', 'between:0,32767'],
             'is_default' => ['boolean'],
             'order' => ['numeric', 'min:0', 'max:32767'],
-            'active' => ['boolean'],
+            'active' => [
+                'boolean',
+                new DisheSizeActiveRule($this->size),
+            ],
         ];
     }
 

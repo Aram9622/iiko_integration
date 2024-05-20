@@ -11,6 +11,7 @@ use App\Models\Dishe;
 use App\Models\Menu;
 use App\Models\Project;
 use App\Repositories\ImageRepository;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class DisheController extends BaseController
@@ -37,12 +38,15 @@ class DisheController extends BaseController
             $fields['photo'] = $this->imageRepository->saveImage($request->photo);
         }
 
-        DB::transaction(function () use ($menu, $fields) {
+        DB::transaction(function () use ($menu, $fields)
+        {
             $dish = $menu->dishes()->create($fields);
 
-            if (!empty($fields['sizes'])) {
-                $dish->sizes()->createMany($fields['sizes']);
+            if (count($fields['sizes']) === 1) {
+                $fields['sizes'][0]['name'] = 'Основной размер';
             }
+
+            $dish->sizes()->createMany($fields['sizes']);
         });
 
         return $this->baseJson(message: ResponseHelper::success(__('dishes.messages.created')), status: 201);
@@ -69,7 +73,7 @@ class DisheController extends BaseController
 
             if (!empty($fields['sizes'])) {
                 foreach ($fields['sizes'] as $size) {
-                    $dishe->sizes()->whereKey($size['id'])->update($size);
+                    $dishe->sizes()->find($size['id'])->update($size);
                 }
             }
         });

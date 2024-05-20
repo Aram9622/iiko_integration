@@ -49,13 +49,6 @@ class DisheCreateRequest extends FormRequest
         ];
     }
 
-    protected function prepareForValidation()
-    {
-        $this->merge([
-            //
-        ]);
-    }
-
     public function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(response()->json([
