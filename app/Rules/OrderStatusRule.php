@@ -7,11 +7,9 @@ use Illuminate\Contracts\Validation\InvokableRule;
 
 class OrderStatusRule implements InvokableRule
 {
-    private Order $order;
-
-    public function __construct (Order $order) {
-        $this->order = $order;
-    }
+    public function __construct (
+        protected Order $order
+    ) {}
 
     /**
      * Run the validation rule.

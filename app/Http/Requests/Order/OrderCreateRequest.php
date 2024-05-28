@@ -3,18 +3,23 @@
 namespace App\Http\Requests\Order;
 
 use App\Models\Order;
+use App\Models\Project;
 use App\Rules\OrderDisheSizesRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
+/**
+ * @property Project $project
+ */
 class OrderCreateRequest extends FormRequest
 {
     public function rules()
     {
         return [
             'table_id' => [
+                Rule::excludeIf(fn() => $this->project->isPointType()),
                 'required',
                 'numeric',
                 Rule::exists('tables', 'id')->where(function ($query) {

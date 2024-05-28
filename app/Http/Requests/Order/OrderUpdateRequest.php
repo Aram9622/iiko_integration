@@ -4,6 +4,7 @@ namespace App\Http\Requests\Order;
 
 use App\Helpers\ResponseHelper;
 use App\Models\Order;
+use App\Models\Project;
 use App\Rules\OrderStatusRule;
 use App\Rules\UserAssigneeToOrderRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +12,10 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
+/**
+ * @property Project $project
+ * @property Order $order
+ */
 class OrderUpdateRequest extends FormRequest
 {
     public function authorize()
@@ -22,6 +27,7 @@ class OrderUpdateRequest extends FormRequest
     {
         return [
             'table_id' => [
+                Rule::excludeIf(fn() => $this->project->isPointType()),
                 'numeric',
                 Rule::exists('tables', 'id')->where(function ($query) {
                     # проверка принадлежности стола и заказа к одному проекту
@@ -32,17 +38,17 @@ class OrderUpdateRequest extends FormRequest
                     return $query->where('table_id', $this->table_id)->whereIn('status', [Order::NEW, Order::WORK]);
                 }),
             ],
-            'user_id' => ['numeric', 'exists:users,id', new UserAssigneeToOrderRule($this->project)],
-            'status' => ['string', new OrderStatusRule($this->order)],
+            'user_id' => [
+                'numeric',
+                'exists:users,id',
+                new UserAssigneeToOrderRule($this->project),
+            ],
+            'status' => [
+                'string',
+                new OrderStatusRule($this->order),
+            ],
             'total_person' => ['numeric', 'min:1', 'max:99'],
         ];
-    }
-
-    protected function prepareForValidation()
-    {
-        $this->merge([
-            //
-        ]);
     }
 
     public function failedValidation(Validator $validator)

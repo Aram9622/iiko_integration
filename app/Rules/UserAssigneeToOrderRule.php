@@ -9,7 +9,8 @@ class UserAssigneeToOrderRule implements InvokableRule
 {
     private Project $project;
 
-    public function __construct (Project $project) {
+    public function __construct (Project $project)
+    {
         $this->project = $project;
     }
 

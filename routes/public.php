@@ -30,10 +30,17 @@ Route::middleware(PublicAccess::class)
 
 Route::middleware(PublicAccessPoint::class)
     ->controller(\App\Http\Controllers\Public\ProjectPointController::class)
+    ->scopeBindings()
     ->prefix('/{project:alias}')
     ->group(function () {
         Route::get('/', 'showProject');
         Route::get('/menu/{menu}', 'showMenu');
+
+        Route::prefix('/order')->group(function () {
+            Route::get('{order}', 'showOrder');
+            Route::get('{order}/pay', 'payOrder');
+            Route::post('/', 'createOrder');
+        });
     });
 
 # e.upmenu.ru/qr/{table:uuid}/table - страница стола

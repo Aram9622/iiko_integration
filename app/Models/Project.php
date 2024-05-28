@@ -7,6 +7,7 @@ use App\Events\ProjectDeletedEvent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
@@ -80,20 +81,23 @@ class Project extends Model
         return $this->hasMany(TariffRequest::class);
     }
 
-    public function currentTariff() {
+    public function currentTariff()
+    {
         return $this->hasOne(ProjectTariff::class)->ActiveNow();
     }
 
-    public function lastTariff() {
+    public function lastTariff()
+    {
         // TODO-NEW: проверить, точно ли такая сортировка? Проверка на paid?
         return $this->hasOne(ProjectTariff::class)->NotActive()->orderBy('id', 'desc');
     }
 
-    public function currentTariffRequest() {
+    public function currentTariffRequest()
+    {
         return $this->hasOne(TariffRequest::class)->InProcess();
     }
 
-    public function alerts()
+    public function alerts(): HasManyThrough
     {
         return $this->hasManyThrough(TableAlert::class, Table::class);
     }
@@ -117,31 +121,45 @@ class Project extends Model
 
     # helpers
 
-    public function isActive() {
+    public function isActive(): bool
+    {
         return $this->active;
     }
 
-    public function hasActiveSubscription() {
-        return $this->tariffs()->ActiveNow()->exists();
+    public function hasActiveSubscription(): bool
+    {
+        return $this->tariffs()
+            ->ActiveNow()
+            ->exists();
     }
 
-    public function isActiveDynamicTariff() {
-        return $this->tariffs()->ActiveNow()->whereRelation('tariff', 'type', Tariff::TARIFF_TYPE_COMMISSION)->exists();
+    public function isActiveDynamicTariff(): bool
+    {
+        return $this->tariffs()
+            ->ActiveNow()
+            ->whereRelation('tariff', 'type', Tariff::TARIFF_TYPE_COMMISSION)
+            ->exists();
     }
 
-    public function hasTariffRequest() {
-        return $this->tariffRequests()->InProcess()->exists();
+    public function hasTariffRequest(): bool
+    {
+        return $this->tariffRequests()
+            ->InProcess()
+            ->exists();
     }
 
-    public function isOnlinePayment() {
+    public function isOnlinePayment(): bool
+    {
         return $this->settings->online_payment;
     }
 
-    public function isAllowCallWaiter() {
+    public function isAllowCallWaiter(): bool
+    {
         return $this->settings->show_call_waiter;
     }
 
-    public function deactivateCurrentSubscription() {
+    public function deactivateCurrentSubscription(): void
+    {
         if (!$this->currentTariff) {
             return;
         }
@@ -150,11 +168,13 @@ class Project extends Model
         $this->currentTariff->save();
     }
 
-    public function isPointType() {
+    public function isPointType(): bool
+    {
         return $this->type === self::TYPES['POINT'];
     }
 
-    public function isCafeType() {
+    public function isCafeType(): bool
+    {
         return $this->type === self::TYPES['CAFE'];
     }
 }

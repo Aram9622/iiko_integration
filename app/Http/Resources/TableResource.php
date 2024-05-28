@@ -2,8 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Table;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Table
+ */
 class TableResource extends JsonResource
 {
     /**
@@ -18,7 +22,7 @@ class TableResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'uuid' => $this->uuid,
-            'active' => (bool) $this->active,
+            'active' => $this->active,
         ];
     }
 }

@@ -14,7 +14,6 @@ use App\Http\Requests\TableAlert\Public\TableAlertCreateRequest;
 use App\Http\Resources\Public\ProjectResource;
 use App\Models\DisheSize;
 use App\Models\Menu;
-use App\Models\OrderDetail;
 use App\Models\Payment;
 use App\Models\Table;
 use App\Presenters\OrderPayPresenter;
@@ -24,10 +23,6 @@ use Illuminate\Support\Facades\DB;
 
 class ProjectController extends BaseController
 {
-    public function __construct(
-        private PaymentService $paymentService
-    ) {}
-
     public function showProject(Table $table)
     {
         $project = $table->project;
@@ -81,9 +76,10 @@ class ProjectController extends BaseController
 
     public function createOrder(OrderCreateRequest $request, Table $table)
     {
-        DB::transaction(function () use($request, $table) {
-            $order = $table->project->orders()->create([
-                'table_id' => $table->id,
+        DB::transaction(function () use($request, $table)
+        {
+            $order = $table->orders()->create([
+                'project_id' => $table->project_id,
             ]);
 
             collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
@@ -125,7 +121,7 @@ class ProjectController extends BaseController
         return $this->baseJson(message: ResponseHelper::success(__('orders.messages.update.success')));
     }
 
-    public function payOrder(OrderPayRequest $request, Table $table)
+    public function payOrder(OrderPayRequest $request, PaymentService $paymentService, Table $table)
     {
         $table->load('currentOrder');
 
@@ -145,9 +141,9 @@ class ProjectController extends BaseController
 
         $payment->orderDetails()->attach($orderDetailIds);
 
-        $b2pOrder = $this->paymentService->registerOrder((new OrderPayPresenter($table, $payment))->format());
+        $b2pOrder = $paymentService->registerOrder((new OrderPayPresenter($payment))->format());
 
-        return redirect($this->paymentService->createPaymentUrl([
+        return redirect($paymentService->createPaymentUrl([
             # required
             'sector' => $table->project->settings->sector,
             'id' => (string) $b2pOrder->id, # без приведения типа не работает

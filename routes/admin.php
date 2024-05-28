@@ -151,15 +151,17 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
                 });
             });
 
-            Route::controller(\App\Http\Controllers\Admin\TableController::class)->prefix('/tables')->group(function() {
-                Route::get('/', 'getAll')->can('view', 'project');
-                Route::post('/', 'create')->can('createTable', 'project');
+            Route::controller(\App\Http\Controllers\Admin\TableController::class)
+                ->middleware(\App\Http\Middleware\ProjectTableAccess::class)
+                ->prefix('/tables')->group(function() {
+                    Route::get('/', 'getAll')->can('view', 'project');
+                    Route::post('/', 'create')->can('createTable', 'project');
 
-                Route::get('/{table}', 'show')->can('view', 'project');
-                Route::delete('/{table}', 'destroy')->can('deleteTable', 'project');
-                Route::patch('/{table}', 'update')->can('updateTable', 'project');
-                # Route::put('/{table}', 'update')->can('updateTable', 'project');
-            });
+                    Route::get('/{table}', 'show')->can('view', 'project');
+                    Route::delete('/{table}', 'destroy')->can('deleteTable', 'project');
+                    Route::patch('/{table}', 'update')->can('updateTable', 'project');
+                    # Route::put('/{table}', 'update')->can('updateTable', 'project');
+                });
 
             Route::controller(\App\Http\Controllers\Admin\InviteController::class)->prefix('/invites')->group(function() {
                 Route::get('/', 'getAll')->can('getInvites', 'project');

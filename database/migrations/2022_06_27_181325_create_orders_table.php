@@ -18,7 +18,7 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('project_id')->constrained('projects')->onUpdate('cascade')->onDelete('cascade');
-            $table->foreignId('table_id')->constrained('tables');
+            $table->foreignId('table_id')->nullable()->constrained('tables');
             $table->foreignId('user_id')->nullable()->constrained('users');
             $table->smallInteger('total_person')->nullable();
             $table->string('status')->default(Order::NEW);
