@@ -13,7 +13,7 @@ class DisheSizeActiveRule implements InvokableRule
 
     public function __invoke($attribute, $value, $fail)
     {
-        if (!$value && $this->disheSize->dishe->hasMinNumberOfSizes()) {
+        if (!$value && $this->disheSize->dishe->hasOneActiveSize()) {
             return $fail(__('dishe_sizes.messages.update.active'));
         }
     }

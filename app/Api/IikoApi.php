@@ -2,51 +2,85 @@
 
 namespace App\Api;
 
+use App\Events\IikoApiTokenIssuedEvent;
 use App\Exceptions\IikoException;
-use GuzzleHttp\Client;
+use Exception;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
-final class IikoApi implements ApiInterface
+class IikoApi implements ApiInterface
 {
-  private $client;
-  private $token;
+    protected ?string $apiKey = null;
 
-  public function __construct($baseUrl)
-  {
-    $this->client = new Client([
-      'base_uri' => $baseUrl,
-    ]);
-  }
+    protected ?string $token = null;
 
-  public function setToken($token)
-  {
-    $this->token = $token;
-  }
+    protected PendingRequest $client;
 
-  public function request(string $method = 'GET', string $endpoint = '', array $formParams = [], $withToken = true)
-  {
-    try {
-      $key = match ($method) {
-        'GET' => 'query',
-        default => 'json',
-      };
-
-      $options[$key] = $formParams;
-
-      if ($this->token && $withToken) {
-        $options['headers'] = [
-          'Authorization' => "Bearer {$this->token}",
-        ];
-      }
-
-      $response = $this->client->request($method, $endpoint, $options);
-
-      $json = json_decode($response->getBody());
-    } catch (\GuzzleHttp\Exception\ClientException $e) {
-      throw new IikoException('Ошибка клиента: ' . $e->getMessage(), $e->getCode());
-    } catch (\GuzzleHttp\Exception\GuzzleException $e) {
-      throw new IikoException('Сетевая ошибка: ' . $e->getMessage(), $e->getCode());
+    public function __construct($baseUrl)
+    {
+        $this->client = Http::baseUrl($baseUrl);
     }
 
-    return $json;
-  }  
+    public function setApiKey(?string $apiKey): self
+    {
+        $this->apiKey = $apiKey;
+
+        return $this;
+    }
+
+    public function setToken(?string $token): self
+    {
+        $this->token = $token;
+
+        return $this;
+    }
+
+    public function issueToken(): void
+    {
+        $token = $this->request('POST', 'access_token', [
+            'apiLogin' => $this->apiKey,
+        ], false)['token'];
+
+        $this->setToken($token);
+
+        event(new IikoApiTokenIssuedEvent($this->apiKey, $this->token));
+    }
+
+    public function request(string $method, string $endpoint, array $options, bool $withToken = true)
+    {
+        $method = Str::lower($method);
+
+        try {
+            $response = $this->client
+                ->when($withToken && $this->token, function (PendingRequest $request) {
+                    $request->withToken($this->token);
+                })
+                ->when($withToken, function(PendingRequest $request) {
+                    $request->retry(2, 0, function (Exception $exception, PendingRequest $request) {
+                        if ($exception instanceof RequestException && $exception->response->unauthorized()) {
+                            $this->issueToken();
+                            $request->withToken($this->token);
+
+                            return true;
+                        }
+
+                        return false;
+                    }, false);
+                })
+                ->throw()
+                ->{$method}($endpoint, $options);
+        }
+        catch (RequestException $e)
+        {
+            if ($e->response->clientError()) {
+                throw new IikoException('Ошибка клиента: ' . $e->getMessage(), $e->getCode());
+            }
+
+            throw new IikoException('Сетевая ошибка: ' . $e->getMessage(), $e->getCode());
+        }
+
+        return $response->json();
+    }
 }

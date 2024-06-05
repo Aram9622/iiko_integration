@@ -2,26 +2,39 @@
 
 namespace App\Services;
 
+use App\Api\IikoApi;
+use Illuminate\Support\Traits\Conditionable;
+
 class IikoService
 {
-    protected IikoApiService $apiService;
+    use Conditionable;
 
-    public function __construct()
+    protected IikoApi $iikoApi;
+
+    public function __construct(IikoApi $iikoApi)
     {
-        $this->apiService = app(IikoApiService::class);
+        $this->iikoApi = $iikoApi;
     }
 
-    /**
-     * @return array
-     * @throws \App\Exceptions\IikoException
-     */
+    public function withAuth(?string $apiKey = null, ?string $token = null): self
+    {
+        if ($apiKey) {
+            $this->iikoApi->setApiKey($apiKey);
+        }
+
+        if ($token) {
+            $this->iikoApi->setToken($token);
+        }
+
+        return $this;
+    }
+
     public function getOrganizations(): array
     {
-        # метод указан по спецификации iiko
-        $response = $this->apiService->request('POST', 'organizations', [
+        $response = $this->iikoApi->request('POST', 'organizations', [
             'returnAdditionalInfo' => true,
         ]);
 
-        return $response?->organizations ?? [];
+        return $response['organizations'] ?? [];
     }
 }

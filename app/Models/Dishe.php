@@ -76,4 +76,9 @@ class Dishe extends Model
     {
         return $this->sizes()->count() === 1;
     }
+
+    public function hasOneActiveSize(): bool
+    {
+        return $this->sizes()->active()->count() === 1;
+    }
 }

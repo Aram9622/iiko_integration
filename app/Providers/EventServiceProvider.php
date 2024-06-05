@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Events\EmailConfirmationEvent;
+use App\Events\IikoApiTokenIssuedEvent;
 use App\Events\OrderUpdatedEvent;
 use App\Events\OrderUpdatingEvent;
 use App\Events\ProjectCreatedEvent;
@@ -18,6 +19,7 @@ use App\Listeners\ProjectTariffDeleteListener;
 use App\Listeners\SendEmailVerificationListener;
 use App\Listeners\TableAlertCreatedListener;
 use App\Listeners\TableAlertUpdatedListener;
+use App\Listeners\UpdateIikoIntegrationTokenListener;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 
@@ -75,6 +77,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         TableAlertUpdatedEvent::class => [
             TableAlertUpdatedListener::class,
+        ],
+        IikoApiTokenIssuedEvent::class => [
+            UpdateIikoIntegrationTokenListener::class,
         ],
     ];
 

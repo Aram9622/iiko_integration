@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
             return new Best2PayApi(config('app.b2p_api_url'));
         });
 
-        $this->app->singleton(IikoApi::class, function ($app) {
+        $this->app->singleton(IikoApi::class, function () {
             return new IikoApi(config('integrations.iiko.url'));
         });
 

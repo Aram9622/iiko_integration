@@ -10,14 +10,9 @@ use Illuminate\Http\JsonResponse;
 
 class IikoController extends BaseController
 {
-    private IikoService $iikoService;
-
-    public function __construct()
-    {
-        if (auth('api')->check()) {
-            $this->iikoService = new IikoService();
-        }
-    }
+    public function __construct(
+        protected IikoService $iikoService
+    ) {}
 
     /**
      * Get organizations from IIKO
@@ -26,7 +21,12 @@ class IikoController extends BaseController
      */
     public function getOrganizations(IntegrationIiko $integrationIiko): JsonResponse
     {
-        $organizations = $this->iikoService->getOrganizations();
+        $organizations = $this->iikoService
+            ->withAuth(
+                apiKey: $integrationIiko->api_key,
+                token: $integrationIiko->token
+            )
+            ->getOrganizations();
 
         return $this->baseJson(data: OrganizationResource::collection($organizations));
     }

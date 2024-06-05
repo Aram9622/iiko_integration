@@ -74,7 +74,7 @@ class DisheSizeController extends BaseController
             );
         }
 
-        if ($size->active && $dishe->sizes()->active()->count() === 1) {
+        if ($size->active && $dishe->hasOneActiveSize()) {
             return $this->baseJson(
                 success: false,
                 message: ResponseHelper::error(__('dishe_sizes.messages.delete.active')),
