@@ -78,6 +78,10 @@ class DisheSize extends Model
 
     public function scopeAvailable($query)
     {
-        return $query->where('quantity', '!=', 0);
-    }
+        // сначала проверяем на null, т. к. таких размеров будет большинство
+        return $query->where(function ($query) {
+            $query->whereNull('quantity')
+                  ->orWhere('quantity', '!=', 0);
+        });
+    }    
 }
