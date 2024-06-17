@@ -44,7 +44,9 @@ class Dishe extends Model
 
     public function activeSizes()
     {
-        return $this->sizes()->active();
+        return $this->sizes()
+            ->active()
+            ->available();
     }
 
     # scopes

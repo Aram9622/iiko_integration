@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $dishe_id
  * @property string $name
  * @property integer $price
+ * @property integer $quantity
  * @property float $weight
  * @property float $kcal
  * @property float $proteins
@@ -30,6 +31,7 @@ class DisheSize extends Model
     protected $fillable = [
         'name',
         'price',
+        'quantity',
         'weight',
         'kcal',
         'proteins',
@@ -41,6 +43,7 @@ class DisheSize extends Model
     ];
 
     protected $casts = [
+        'quantity' => 'integer',
         'active' => 'boolean',
         'is_default' => 'boolean',
         'weight' => 'float',
@@ -71,5 +74,10 @@ class DisheSize extends Model
     public function scopeActive($query)
     {
         return $query->where('active', 1);
+    }
+
+    public function scopeAvailable($query)
+    {
+        return $query->where('quantity', '!=', 0);
     }
 }

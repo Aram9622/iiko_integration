@@ -40,6 +40,7 @@ class DisheCreateRequest extends FormRequest
                 'max:255',
             ],
             'sizes.*.price' => ['required', 'between:0,' . config('app.max_size_price')],
+            'sizes.*.quantity' => ['nullable', 'integer', 'between:0,65535'],
             'sizes.*.weight' => ['nullable', 'numeric', 'between:0,32767'],
             'sizes.*.kcal' => ['nullable', 'numeric', 'between:0,32767'],
             'sizes.*.proteins' => ['nullable', 'numeric', 'between:0,32767'],

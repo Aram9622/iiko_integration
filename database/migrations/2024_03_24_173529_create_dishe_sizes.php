@@ -19,13 +19,14 @@ return new class extends Migration
             $table->foreignId('dishe_id')->constrained('dishes')->cascadeOnDelete();
             $table->string('name')->nullable();
             $table->integer('price');
+            $table->unsignedSmallInteger('quantity')->nullable();
 
             $table->decimal('weight', 12, 2)->nullable();
             $table->decimal('kcal', 12, 2)->nullable();
             $table->decimal('proteins', 12, 2)->nullable();
             $table->decimal('fats', 12, 2)->nullable();
             $table->decimal('carbohydrates', 12, 2)->nullable();
-            
+
             $table->boolean('is_default')->default(false);
             $table->tinyInteger('order')->default(0);
             $table->boolean('active')->default(true);

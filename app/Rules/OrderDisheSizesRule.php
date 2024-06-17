@@ -37,6 +37,7 @@ class OrderDisheSizesRule implements InvokableRule
         $disheSizes = DisheSize::query()
             ->whereKey($disheSizesRequest->pluck('id'))
             ->active()
+            ->available()
             ->whereHas('dishe', function($query) {
                 $query->active()->whereHas('menu', function ($query) {
                     $query->where('project_id', $this->project->id)->active();
