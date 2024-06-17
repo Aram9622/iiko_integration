@@ -21,6 +21,7 @@ class ProjectCreateRequest extends FormRequest
             'integration_iiko_uuid' => ['required_with:integration_iiko_id', 'string', 'min:4', 'max:255'],
             'integration_iiko_id' => ['required_with:integration_iiko_uuid', 'numeric', 'exists:integration_iiko,id'],
             'tips' => ['string', 'max:255'],
+            'time_zone' => ['required', 'string', Rule::in(array_values(Project::TIMEZONES))],
         ];
     }
 

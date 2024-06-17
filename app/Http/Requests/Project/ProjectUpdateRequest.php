@@ -36,6 +36,7 @@ class ProjectUpdateRequest extends FormRequest
             ],
             'active' => ['boolean'],
             'tips' => ['nullable', 'string', 'max:255'],
+            'time_zone' => ['string', Rule::in(array_values(Project::TIMEZONES))],
         ];
     }
 

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('logo')->nullable();
             $table->string('cover')->nullable();
             $table->string('tips')->nullable();
+            $table->string('time_zone');
             $table->tinyInteger('type')->default(Project::TYPES['POINT']);
             $table->boolean('active')->default(1)->index();
 

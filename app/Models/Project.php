@@ -21,6 +21,20 @@ class Project extends Model
         'CAFE' => 2,
     ];
 
+    const TIMEZONES = [
+        'KALT' => 'Europe/Kaliningrad',
+        'MSK' => 'Europe/Moscow',
+        'SAMT' => 'Europe/Samara',
+        'YEKT' => 'Europe/Ekaterinburg',
+        'OMST' => 'Europe/Omsk',
+        'KRAT' => 'Europe/Krasnoyarsk',
+        'IRKT' => 'Europe/Irkutsk',
+        'YAKT' => 'Europe/Yakutsk',
+        'VLAT' => 'Europe/Vladivostok',
+        'MAGT' => 'Europe/Magadan',
+        'PETT' => 'Europe/Petropavlovsk',
+    ];
+
     protected $dispatchesEvents = [
         'created' => ProjectCreatedEvent::class,
         'deleted' => ProjectDeletedEvent::class,
@@ -35,6 +49,7 @@ class Project extends Model
         'cover',
         'active',
         'tips',
+        'time_zone',
     ];
 
     protected $casts = [
