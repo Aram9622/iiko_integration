@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\Events\EmailConfirmationEvent;
 use App\Events\IikoApiTokenIssuedEvent;
+use App\Events\OrderCreatingEvent;
 use App\Events\OrderUpdatedEvent;
 use App\Events\OrderUpdatingEvent;
 use App\Events\ProjectCreatedEvent;
 use App\Events\ProjectDeletedEvent;
 use App\Events\TableAlertCreatedEvent;
 use App\Events\TableAlertUpdatedEvent;
+use App\Listeners\OrderCreatingListener;
 use App\Listeners\OrderUpdatedListener;
 use App\Listeners\OrderUpdatingListener;
 use App\Listeners\ProjectSettingsCreateListener;
@@ -62,6 +64,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         ProjectDeletedEvent::class => [
             ProjectTariffDeleteListener::class,
+        ],
+        OrderCreatingEvent::class => [
+            OrderCreatingListener::class,
         ],
         OrderUpdatedEvent::class => [
             OrderUpdatedListener::class,

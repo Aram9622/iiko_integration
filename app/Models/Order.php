@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\OrderCreatingEvent;
 use App\Events\OrderUpdatedEvent;
 use App\Events\OrderUpdatingEvent;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * @property OrderDetail[]|Collection $details
+ * @property int $number
  */
 class Order extends Model
 {
@@ -31,6 +33,7 @@ class Order extends Model
     ];
 
     protected $dispatchesEvents = [
+        'creating' => OrderCreatingEvent::class,
         'updating' => OrderUpdatingEvent::class,
         'updated' => OrderUpdatedEvent::class,
     ];

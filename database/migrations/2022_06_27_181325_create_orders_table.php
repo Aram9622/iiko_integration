@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreignId('project_id')->constrained('projects')->onUpdate('cascade')->onDelete('cascade');
             $table->foreignId('table_id')->nullable()->constrained('tables');
             $table->foreignId('user_id')->nullable()->constrained('users');
+            $table->unsignedInteger('number');
             $table->smallInteger('total_person')->nullable();
             $table->string('status')->default(Order::NEW);
             $table->timestamp('paid_back_at')->nullable();

@@ -40,7 +40,7 @@ class OrderController extends BaseController
         DB::transaction(function () use ($request, $project)
         {
             $order = $project->orders()->create($request->only('table_id'));
-
+            
             collect($request->get('dishe_sizes'))->each(function ($disheSize) use ($order) {
                 repeatCallback($disheSize['quantity'], function() use($order, $disheSize) {
                     $order->details()->create([
