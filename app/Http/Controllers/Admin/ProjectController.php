@@ -32,7 +32,13 @@ class ProjectController extends BaseController
 
     public function show(Project $project)
     {
-        $project->load(['settings', 'currentTariff', 'currentTariffRequest', 'lastTariff']);
+        $project->load([
+            'settings',
+            'currentTariff',
+            'currentTariffRequest',
+            'lastTariff',
+            'activeShift',
+        ]);
 
         return $this->baseJson(data: new ProjectResource($project));
     }
@@ -116,7 +122,17 @@ class ProjectController extends BaseController
 
     public function getAll()
     {
-        $projects = Project::ByUserId(request()->user()->id)->orderBy('id', 'desc')->paginate(request('limit', 10));
+        $projects = Project::query()
+            ->with([
+                'settings',
+                'currentTariff',
+                'currentTariffRequest',
+                'lastTariff',
+                'activeShift',
+            ])
+            ->ByUserId(request()->user()->id)
+            ->orderBy('id', 'desc')
+            ->paginate(request('limit', 10));
 
         return ProjectResource::collection($projects);
     }
@@ -128,6 +144,12 @@ class ProjectController extends BaseController
         if ($request->has('signature')) {
             $project->settings->signature = encrypt($request->get('signature'));
         }
+
+        if ($request->has('online_order') && !$request->boolean('online_order') && $project->settings->online_payment) {
+            $project->settings->online_payment = false;
+        }
+
+        // TODO закрыть смену если отключается онлайн прием заказов (online_order = false)
 
         $project->settings->saveOrFail();
 

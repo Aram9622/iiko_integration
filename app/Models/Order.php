@@ -81,6 +81,15 @@ class Order extends Model
         return $query->whereIn('status', $status);
     }
 
+    public function scopeActive($query)
+    {
+        return $query->byStatus([
+            self::NEW,
+            self::WORK,
+            self::PAID,
+        ]);
+    }
+
     # attributes
 
     public function getTotalPriceAttribute()

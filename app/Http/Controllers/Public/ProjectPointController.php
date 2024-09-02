@@ -51,7 +51,7 @@ class ProjectPointController extends BaseController
 
     public function createOrder(ProjectPointOrderCreateRequest $request, Project $project)
     {
-        DB::transaction(function () use ($request, $project)
+        $order = DB::transaction(function () use ($request, $project)
         {
             $order = $project->orders()->create();
 
@@ -64,12 +64,18 @@ class ProjectPointController extends BaseController
                     ]);
                 });
             });
+
+            return $order;
         });
 
         # уведомление для обновления списка заказов
         $project->notify(new \App\Notifications\Websocket\Admin\ProjectOrderCreationNotification());
 
-        return $this->baseJson(message: ResponseHelper::success(__('orders.messages.created')), status: 201);
+        return $this->baseJson(
+            message: ResponseHelper::success(__('orders.messages.created')),
+            data: new OrderResource($order),
+            status: 201
+        );
     }
 
     public function payOrder(

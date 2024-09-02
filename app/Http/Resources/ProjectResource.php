@@ -27,7 +27,8 @@ class ProjectResource extends JsonResource
             'settings' => new SettingsResource($this->settings),
             'tariff' => new ProjectTariffResource($this->currentTariff ?? $this->lastTariff),
             'tariffRequest' => new TariffRequestResource($this->currentTariffRequest),
-            'integration' => new IntegrationResource($this->integration)
+            'integration' => new IntegrationResource($this->integration),
+            'shift' => new ShiftResource($this->activeShift),
         ];
     }
 }

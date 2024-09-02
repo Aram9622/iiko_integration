@@ -19,13 +19,15 @@ Route::middleware(PublicAccess::class)
         Route::post('/waiter', 'callWaiter');
         Route::get('/menu/{menu}', 'showMenu');
 
-        Route::prefix('/order')->group(function () {
-            Route::get('/', 'showOrder');
-            Route::get('/pay', 'payOrder');
+        Route::prefix('/order')
+            ->middleware(\App\Http\Middleware\PublicOrderAccess::class)
+            ->group(function () {
+                Route::get('/', 'showOrder');
+                Route::get('/pay', 'payOrder');
 
-            Route::post('/', 'createOrder');
-            Route::patch('/', 'addDetails');
-        });
+                Route::post('/', 'createOrder');
+                Route::patch('/', 'addDetails');
+            });
     });
 
 Route::middleware(PublicAccessPoint::class)
@@ -36,11 +38,13 @@ Route::middleware(PublicAccessPoint::class)
         Route::get('/', 'showProject');
         Route::get('/menu/{menu}', 'showMenu');
 
-        Route::prefix('/order')->group(function () {
-            Route::get('{order}', 'showOrder');
-            Route::get('{order}/pay', 'payOrder');
-            Route::post('/', 'createOrder');
-        });
+        Route::prefix('/order')
+            ->middleware(\App\Http\Middleware\PublicPointOrderAccess::class)
+                ->group(function () {
+                Route::get('{order}', 'showOrder');
+                Route::get('{order}/pay', 'payOrder');
+                Route::post('/', 'createOrder');
+            });
     });
 
 # e.upmenu.ru/qr/{table:uuid}/table - страница стола

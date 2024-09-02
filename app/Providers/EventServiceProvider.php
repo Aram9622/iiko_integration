@@ -9,6 +9,7 @@ use App\Events\OrderUpdatedEvent;
 use App\Events\OrderUpdatingEvent;
 use App\Events\ProjectCreatedEvent;
 use App\Events\ProjectDeletedEvent;
+use App\Events\ShiftCreatingEvent;
 use App\Events\TableAlertCreatedEvent;
 use App\Events\TableAlertUpdatedEvent;
 use App\Listeners\OrderCreatingListener;
@@ -19,6 +20,7 @@ use App\Listeners\ProjectSlugListener;
 use App\Listeners\ProjectTariffCreateListener;
 use App\Listeners\ProjectTariffDeleteListener;
 use App\Listeners\SendEmailVerificationListener;
+use App\Listeners\ShiftCreatingListener;
 use App\Listeners\TableAlertCreatedListener;
 use App\Listeners\TableAlertUpdatedListener;
 use App\Listeners\UpdateIikoIntegrationTokenListener;
@@ -85,6 +87,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         IikoApiTokenIssuedEvent::class => [
             UpdateIikoIntegrationTokenListener::class,
+        ],
+        ShiftCreatingEvent::class => [
+            ShiftCreatingListener::class,
         ],
     ];
 

@@ -180,6 +180,19 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
                 # Route::patch('/{user}', 'update')->can('updateEmployee', 'project');
                 # Route::put('/{user}', 'update')->can('updateEmployee', 'project');
             });
+
+            Route::middleware(\App\Http\Middleware\ProjectShiftAccess::class)
+                ->controller(\App\Http\Controllers\Admin\ShiftController::class)
+                ->prefix('/shifts')
+                ->group(function() {
+                    Route::get('/', 'getAll')->can('view', 'project');
+                    Route::post('/', 'create')->can('view', 'project');
+
+                    Route::get('/{shift}', 'show')->can('view', 'project');
+                    Route::patch('/{shift}/close', 'close')
+                        ->middleware(\App\Http\Middleware\ShiftCloseAccess::class)
+                        ->can('view', 'project');
+                });
         });
     });
 });

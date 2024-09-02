@@ -98,7 +98,11 @@ class ProjectController extends BaseController
         # уведомление для обновления списка заказов
         $table->project->notify(new \App\Notifications\Websocket\Admin\ProjectOrderCreationNotification());
 
-        return $this->baseJson(message: ResponseHelper::success(__('orders.messages.created')), status: 201);
+        return $this->baseJson(
+            message: ResponseHelper::success(__('orders.messages.created')),
+            data: new OrderResource($table->currentOrder),
+            status: 201,
+        );
     }
 
     public function addDetails(OrderDetailRequest $request, Table $table)

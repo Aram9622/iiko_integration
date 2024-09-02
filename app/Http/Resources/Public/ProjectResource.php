@@ -3,9 +3,13 @@
 namespace App\Http\Resources\Public;
 
 use App\Http\Resources\MenuResource;
+use App\Models\Project;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @mixin Project
+ */
 class ProjectResource extends JsonResource
 {
     /**
@@ -26,6 +30,7 @@ class ProjectResource extends JsonResource
             'cover' => $this->when($this->cover, Storage::disk('project_covers')->url($this->cover)),
             'menus' => MenuResource::collection($this->menus),
             'settings' => new SettingsResource($this->settings),
+            'isOpen' => $this->hasActiveShift(),
         ];
     }
 }

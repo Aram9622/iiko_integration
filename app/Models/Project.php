@@ -127,6 +127,16 @@ class Project extends Model
         return $this->hasMany(IikoTerminal::class);
     }
 
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    public function activeShift(): HasOne
+    {
+        return $this->hasOne(Shift::class)->active();
+    }
+
     # scopes
 
     public function scopeByUserId($query, $id)
@@ -161,6 +171,11 @@ class Project extends Model
         return $this->tariffRequests()
             ->InProcess()
             ->exists();
+    }
+
+    public function hasActiveShift(): bool
+    {
+        return $this->activeShift()->exists();
     }
 
     public function isOnlinePayment(): bool
