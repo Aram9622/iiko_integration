@@ -13,14 +13,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('modifiers', function (Blueprint $table) {
+        Schema::create('modifier_groups', function (Blueprint $table) {
             $table->id();
-            $table->unsignedInteger('parent_id')->nullable();
-            $table->foreignId('menu_id')->constrained('menus')->onUpdate('cascade')->onDelete('cascade');
+
+            $table->foreignId('project_id')->constrained('projects')->onUpdate('cascade')->onDelete('cascade');
             $table->string('name');
-            $table->boolean('active')->default(1)->index();
-            $table->smallInteger('order')->default(0)->index();
-            $table->decimal('price', 12, 2)->default(0);
+
             $table->timestamps();
             $table->softDeletes();
         });
@@ -33,6 +31,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('modifiers');
+        Schema::dropIfExists('modifier_groups');
     }
 };
