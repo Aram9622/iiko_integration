@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\IntegrationIiko;
+use App\Models\IntegrationProvider;
 use App\Services\Media\Conversions\CoverConversion;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\BaseController;
@@ -107,7 +107,7 @@ class ProjectController extends BaseController
         $project->saveOrFail();
 
         if ($request->has('integration_iiko_uuid')) {
-            $integration = IntegrationIiko::query()
+            $integration = IntegrationProvider::query()
                 ->findOrFail($request->get('integration_iiko_id')); //TODO в дальнейшем переделываем и используем на несколько типов интеграций
             $project->integration()
                 ->create([

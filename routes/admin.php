@@ -36,9 +36,10 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
             Route::patch('/iiko/{integrationIiko}', 'update');
             Route::delete('/iiko/{integrationIiko}', 'destroy');
         });
-        Route::controller(\App\Http\Controllers\Admin\IikoController::class)->prefix('/iiko')->group(function() {
-            Route::get('/{integrationIiko}/organizations', 'getOrganizations');
-        });
+        Route::get("{integration}/organizations", [\App\Http\Controllers\Admin\IntegrationController::class, 'getOrganizations'])->name("getOrganization");
+        Route::get("/projects/{integration}/{project_id}/menus",
+            [\App\Http\Controllers\Admin\IntegrationController::class, 'getMenus'])
+            ->name("getMenus")->where('integration', '[0-9]+');
     });
 
     Route::controller(\App\Http\Controllers\AuthController::class)->prefix('/auth')->group(function() {
@@ -65,6 +66,7 @@ Route::middleware(['auth:api', 'verified_custom'])->group(function() {
         });
 
         Route::prefix('/{project}')->scopeBindings()->group(function() {
+
             Route::get('/', 'show')->can('view', 'project');
             # Route::put('/', 'update')->can('update', 'project');
             Route::patch('/', 'update')->can('update', 'project');

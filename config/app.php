@@ -217,7 +217,7 @@ return [
         // App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
-
+        App\Providers\IntegrationServiceProvider::class,
         Laravel\Passport\PassportServiceProvider::class,
 
     ],
@@ -236,6 +236,8 @@ return [
     'aliases' => Facade::defaultAliases()->merge([
         // 'ExampleClass' => App\Example\ExampleClass::class,
         'Image' => Intervention\Image\Facades\Image::class,
+        "iiko-api" => \App\Facades\IikoApiFacade::class,
+        "integration-manager" => \App\Services\Integration\IntegrationFactory::class
     ])->toArray(),
 
 ];

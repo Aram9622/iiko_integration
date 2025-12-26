@@ -21,6 +21,8 @@ class Project extends Model
         'CAFE' => 2,
     ];
 
+    // TODO create constants integrations
+
     const TIMEZONES = [
         'KALT' => 'Europe/Kaliningrad',
         'MSK' => 'Europe/Moscow',

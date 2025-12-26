@@ -4,7 +4,8 @@ namespace App\Providers;
 
 use App\Api\ApiInterface;
 use App\Api\Best2PayApi;
-use App\Api\IikoApi;
+use App\Api\Integration\IIkoApi;
+use App\Services\RouteParameterService;
 use App\Services\WebSocketNotification;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
             return new Best2PayApi(config('app.b2p_api_url'));
         });
 
-        $this->app->singleton(IikoApi::class, function () {
-            return new IikoApi(config('integrations.iiko.url'));
+        $this->app->bind("iiko-api", function (){
+            return new IIkoApi();
         });
 
         $this->app->singleton(

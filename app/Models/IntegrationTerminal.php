@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $type
  * @property boolean $active
  */
-class IikoTerminal extends Model
+class IntegrationTerminal extends Model
 {
     use HasFactory;
 

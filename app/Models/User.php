@@ -123,6 +123,6 @@ class User extends Authenticatable /*implements  MustVerifyEmail*/
 
     public function integrationsIiko(): HasMany
     {
-        return $this->hasMany(IntegrationIiko::class, 'user_id', 'id');
+        return $this->hasMany(IntegrationProvider::class, 'user_id', 'id');
     }
 }

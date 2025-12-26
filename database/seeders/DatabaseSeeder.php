@@ -15,7 +15,9 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
-            TariffSeeder::class,
+//            TariffSeeder::class,
+//            IntegrationTypesTableSeeder::class
+        UserSeeder::class
         ]);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Api;
+namespace App\Api\Integration;
 
 use App\Events\IikoApiTokenIssuedEvent;
 use App\Exceptions\IikoException;
@@ -10,58 +10,58 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
-class IikoApi implements ApiInterface
+final class IIkoApi
 {
-    protected ?string $apiKey = null;
+    protected static ?string $apiKey = null;
 
-    protected ?string $token = null;
+    protected static  ?string $token = null;
 
-    protected PendingRequest $client;
+    protected static  PendingRequest $client;
 
-    public function __construct($baseUrl)
+    public function __construct()
+    {}
+
+    public static function setBaseUrl(): void
     {
-        $this->client = Http::baseUrl($baseUrl);
+        self::$client = Http::baseUrl(config("integrations.iiko.url"));
+    }
+    public static function setApiKey(?string $apiKey): void
+    {
+        self::$apiKey = $apiKey;
     }
 
-    public function setApiKey(?string $apiKey): self
+    public static function setToken(?string $token): void
     {
-        $this->apiKey = $apiKey;
-
-        return $this;
+        self::$token = $token;
     }
 
-    public function setToken(?string $token): self
+    /**
+     * @throws IikoException
+     */
+    protected static function issueToken(): void
     {
-        $this->token = $token;
-
-        return $this;
-    }
-
-    public function issueToken(): void
-    {
-        $token = $this->request('POST', 'access_token', [
-            'apiLogin' => $this->apiKey,
+        $token = self::request('POST', 'access_token', [
+            'apiLogin' => self::$apiKey,
         ], false)['token'];
 
-        $this->setToken($token);
+        self::setToken($token);
 
-        event(new IikoApiTokenIssuedEvent($this->apiKey, $this->token));
+        event(new IikoApiTokenIssuedEvent(self::$apiKey, self::$token));
     }
 
-    public function request(string $method, string $endpoint, array $options, bool $withToken = true)
+    public static function request(string $method, string $endpoint, array $options, bool $withToken = true)
     {
         $method = Str::lower($method);
-
         try {
-            $response = $this->client
-                ->when($withToken && $this->token, function (PendingRequest $request) {
-                    $request->withToken($this->token);
+            $response = self::$client
+                ->when($withToken && self::$token, function (PendingRequest $request) {
+                    $request->withToken(self::$token);
                 })
                 ->when($withToken, function(PendingRequest $request) {
                     $request->retry(2, 0, function (Exception $exception, PendingRequest $request) {
                         if ($exception instanceof RequestException && $exception->response->unauthorized()) {
-                            $this->issueToken();
-                            $request->withToken($this->token);
+                            self::issueToken();
+                            $request->withToken(self::$token);
 
                             return true;
                         }

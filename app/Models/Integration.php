@@ -22,11 +22,16 @@ class Integration extends Model
         'uuid'
     ];
 
-    /**
-     * @return MorphTo
-     */
-    public function integrationable(): MorphTo
-    {
-        return $this->morphTo(__FUNCTION__, 'integrationable_type', 'integrationable_id');
-    }
+//    /**
+//     * @return MorphTo
+//     */
+//    public function integrationable(): MorphTo
+//    {
+//        return $this->morphTo(__FUNCTION__, 'integrationable_type', 'integrationable_id');
+//    }
+
+        public function integration_provider()
+        {
+            return $this->belongsTo(IntegrationProvider::class);
+        }
 }

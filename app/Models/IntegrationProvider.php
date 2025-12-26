@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 
 /**
- * Class IntegrationIiko
+ * Class IntegrationProvider
  *
  * @property int $id
  * @property int $user_id
@@ -18,11 +18,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property string $token
  * @property User $user
  */
-class IntegrationIiko extends Model
+class IntegrationProvider extends Model
 {
     use HasFactory;
-
-    protected $table = 'integration_iiko';
 
     protected $fillable = [
         'name',
@@ -41,5 +39,10 @@ class IntegrationIiko extends Model
     public function integration(): MorphOne
     {
         return $this->morphOne(Integration::class, 'integrationable');
+    }
+
+    public static function getById($id): Model|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Builder|array|null
+    {
+        return self::query()->find($id);
     }
 }
